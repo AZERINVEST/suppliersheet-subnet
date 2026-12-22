@@ -26,9 +26,9 @@ Validator ──▶ On-chain reveal_block_hash ──▶ Deterministic epoch_see
 |---|---|---|
 | **OS-Level Sandbox Isolation** | Ephemeral Docker container (`suppliersheet-sandbox:v4`, `--pull=never`, `--network none`, `--read-only`, `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit 32`, `--memory 128m`, `--cpus 0.5`, `--user 65534:65534`, `docker rm -f` on timeout). Fail-closed if Docker is unavailable. Python AST/builtins filter is defense-in-depth only. | Verified in live Docker (`test_2`) |
 | **Crash-Proof Scoring** | `json.dumps(..., allow_nan=False)` in runner + `_reject_non_finite` on host + `math.isfinite` + integer-only `pack_qty` + `256 KB` stdout cap + strict submission schema validation (`uid`, `commit_block`, `code`, `salt`). | Verified (`test_3`) |
-| **Validator Consensus Safety** | `epoch_seed` derived deterministically from on-chain `reveal_block_hash` (identical across all validators); private holdout sheets are canonically sorted and verified against a SHA-256 `holdout_bundle_hash` (fail-closed on mismatch). | Verified (`test_7`) |
+| **Validator Consensus Safety** | `epoch_seed` derived deterministically from a shared epoch-boundary on-chain `reveal_block_hash` (`--epoch-reveal-block` or aligned to subnet `--epoch-tempo 360`); private holdout sheets are canonically sorted and fail-closed verified against a mandatory pinned `--expected-holdout-hash`. | Verified (`test_7`) |
 | **External Private Holdouts** | Public repo ships **only** 3 public sample sheets (`fixtures.py`) and procedural synthetic CI sheets (`test_suppliersheet.py`). Production validator holdouts live strictly outside the repository in `$SUPPLIERSHEET_HOLDOUT_DIR`. | Verified |
-| **Convex Quality & Zero-Marginal-Gain Gating** | Ordered by `(commit_block, uid)`. Submissions with zero marginal row-level improvement (`marginal_score <= 0`) earn **`0.0000`** weight (defeats verbatim or rewritten late copies). Positive-gain submissions earn `(raw_score ** 3) * (0.5 + 0.5 * marginal_score)` so complete general converters dominate partial heuristics (~90.3% vs. ~9.7%). On-chain commit-reveal (`sha256(code + "::" + salt)`) prevents pre-reveal copying. | Verified (`test_6`) |
+| **Convex Quality & Zero-Marginal-Gain Gating** | Ordered by `(commit_block, uid)`. Submissions with zero marginal row-level improvement (`marginal_score <= 0`) earn **`0.0000`** weight (defeats verbatim or rewritten copies that add no accuracy). Positive-gain submissions earn `(raw_score ** 3) * (0.5 + 0.5 * marginal_score)` so complete general converters dominate partial heuristics (~90.3% vs. ~9.7%). *(Checkpoint #2 validates `sha256(code + "::" + salt) == commitment` from the reveal manifest; on-chain commitment reads via subtensor are scheduled for the Jan 19 final release.)* | Verified (`test_6`) |
 
 ---
 
@@ -60,9 +60,9 @@ Validator (`UID 0`, `5GnWuRuwwXVzxyDe5h8rTE6pUQMHHmf8xYkYauZNFRVa4KWY`) evaluate
 
 | UID | Miner | Commit Block | Raw Score | Marginal Score | Effective Score | On-Chain Weight |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | `miner_partial` | 8719749 | `0.4800` | `0.4800` | `0.081838` | **`0.0972`** |
-| 2 | `miner_strong` | 8719751 | `1.0000` | `0.5200` | `0.760000` | **`0.9028`** |
-| 3 | `rewritten_copy_of_2` (+extra line) | 8719752 | `1.0000` | `0.0000` | `0.000000` | **`0.0000`** *(excluded)* |
+| 1 | `miner_partial` *(registered on-chain)* | 8719749 | `0.4800` | `0.4800` | `0.081838` | **`0.0972`** |
+| 2 | `miner_strong` *(registered on-chain)* | 8719751 | `1.0000` | `0.5200` | `0.760000` | **`0.9028`** |
+| — | `rewritten_copy_of_2` *(synthetic off-chain test submission, not registered on-chain)* | 8719752 | `1.0000` | `0.0000` | `0.000000` | **`0.0000`** *(excluded)* |
 
 ---
 
@@ -75,12 +75,14 @@ bash scripts/build_sandbox.sh
 # 2. Run the full 7/7 Docker security, isolation & consensus test suite
 SUPPLIERSHEET_BACKEND=docker python3 test_suppliersheet.py
 
-# 3. Run the Finney Testnet validator dry-run against your private holdout directory
+# 3. Run the Finney Testnet validator dry-run against your pinned private holdout directory
 SUPPLIERSHEET_HOLDOUT_DIR=/path/to/private_holdout \
 python3 subnet_validator.py \
-  --netuid <NETUID> \
+  --netuid 761 \
   --network test \
   --submissions submissions_demo.json \
+  --expected-holdout-hash <PINNED_SHA256_HEX> \
+  --epoch-tempo 360 \
   --backend docker \
   --dry-run
 ```
@@ -91,7 +93,7 @@ python3 subnet_validator.py \
 
 - **Done (Checkpoint #2 Live Prototype):** Hardened Docker sandbox (`suppliersheet-sandbox:v4` with `--pull=never`), deterministic on-chain block-hash seeding, SHA-256 holdout integrity verification, crash-proof scoring, convex marginal-gated weights, **live Finney Testnet `netuid 761` registered (`8719532-0007`), activated (`8719743-0011`), 2 live miner UIDs registered (`UID 1`, `UID 2`), and real Docker-scored `set_weights` committed on-chain (`8719754-0006`, `reveal_round 35059705`)**.
 - **Planned Before Jan 19 Final:**
-  1. Continuous multi-epoch validator daemon + axon/dendrite commit-reveal miner loop on `netuid 761`.
+  1. Continuous multi-epoch validator daemon + on-chain commitment verification (`subtensor` commitment/metagraph UID↔hotkey binding) + axon/dendrite miner loop on `netuid 761`.
   2. Expanded private holdout dataset of 10+ anonymized real-world B2B wholesale sheets (XLSX/CSV/TSV).
   3. Streaming stdout cap in `sandbox.py` and digest-pinned base image (`python:3.12-alpine@sha256:...`).
   4. Interactive before/after web demo showing an offline converter normalizing a messy supplier sheet with zero cloud calls.

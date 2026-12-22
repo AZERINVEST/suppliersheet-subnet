@@ -393,8 +393,8 @@ def evaluate_epoch(
         marginal_score = round(marginal_gain_sum / max(1, total_gt_rows), 4) if commit_ok else 0.0
 
         # Convex quality reward gated strictly on positive marginal improvement:
-        #   - Any late copy (marginal_score == 0.0) earns strictly 0.0000
-        #   - Strong complete converter (raw=1.0) dominates partial early solver (~94% vs ~6%)
+        #   - Any submission with zero marginal row-level improvement earns strictly 0.0000
+        #   - Strong complete converter (raw=1.0) dominates partial early solver (~90.3% vs ~9.7%)
         effective_score = round((raw_score ** 3) * (0.5 + 0.5 * marginal_score), 6) if marginal_score > 0.0 else 0.0
 
         miner_results.append({
