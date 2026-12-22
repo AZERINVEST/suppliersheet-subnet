@@ -1,0 +1,11 @@
+# Private validator holdout sheets & local artifacts — NEVER commit to public repo
+data/hidden_holdout/
+.suppliersheet_private_holdout/
+__pycache__/
+*.pyc
+epoch_report*.json
+docker_test_output*.txt
+SUPPLIERSHEET_REVIEW_BUNDLE*.md
+build_bundle_*.py
+submissions_*.json
+finney_dry_run.json

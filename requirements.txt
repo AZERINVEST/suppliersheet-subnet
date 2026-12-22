@@ -1,0 +1,3 @@
+# Core validator & tests require Python 3.10+ stdlib + Docker (zero third-party deps)
+# Bittensor Finney Testnet runner (`subnet_validator.py`, `subnet_miner.py`):
+bittensor>=11.0.0

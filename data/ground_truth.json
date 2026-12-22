@@ -1,0 +1,113 @@
+{
+  "supplier_1_fmcg_eu.csv": [
+    {
+      "sku": "BEV-1001",
+      "unit_price": 0.475,
+      "pack_qty": 24,
+      "pack_price": 11.4,
+      "currency": "EUR"
+    },
+    {
+      "sku": "BEV-1002",
+      "unit_price": 0.65,
+      "pack_qty": 12,
+      "pack_price": 7.8,
+      "currency": "EUR"
+    },
+    {
+      "sku": "BEV-1003",
+      "unit_price": 1.6,
+      "pack_qty": 6,
+      "pack_price": 9.6,
+      "currency": "EUR"
+    },
+    {
+      "sku": "BEV-1004",
+      "unit_price": 1.2,
+      "pack_qty": 24,
+      "pack_price": 28.8,
+      "currency": "EUR"
+    },
+    {
+      "sku": "BEV-1005",
+      "unit_price": 1.25,
+      "pack_qty": 12,
+      "pack_price": 15.0,
+      "currency": "EUR"
+    }
+  ],
+  "supplier_2_autoparts_us.csv": [
+    {
+      "sku": "AP-44010",
+      "unit_price": 6.45,
+      "pack_qty": 10,
+      "pack_price": 64.5,
+      "currency": "USD"
+    },
+    {
+      "sku": "AP-44022",
+      "unit_price": 11.2,
+      "pack_qty": 5,
+      "pack_price": 56.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "AP-55100",
+      "unit_price": 24.8,
+      "pack_qty": 4,
+      "pack_price": 99.2,
+      "currency": "USD"
+    },
+    {
+      "sku": "AP-55109",
+      "unit_price": 42.5,
+      "pack_qty": 2,
+      "pack_price": 85.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "AP-55115",
+      "unit_price": 3.15,
+      "pack_qty": 20,
+      "pack_price": 63.0,
+      "currency": "USD"
+    }
+  ],
+  "supplier_3_electrical_tsv.tsv": [
+    {
+      "sku": "EL-9001",
+      "unit_price": 1.8,
+      "pack_qty": 100,
+      "pack_price": 180.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "EL-9002",
+      "unit_price": 25.0,
+      "pack_qty": 50,
+      "pack_price": 1250.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "EL-9003",
+      "unit_price": 4.2,
+      "pack_qty": 25,
+      "pack_price": 105.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "EL-9004",
+      "unit_price": 15.0,
+      "pack_qty": 30,
+      "pack_price": 450.0,
+      "currency": "USD"
+    },
+    {
+      "sku": "EL-9005",
+      "unit_price": 18.75,
+      "pack_qty": 12,
+      "pack_price": 225.0,
+      "currency": "USD"
+    }
+  ]
+}
