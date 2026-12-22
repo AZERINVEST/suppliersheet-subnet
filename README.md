@@ -44,15 +44,25 @@ Run on Ubuntu ARM64 (`Docker 29.1.3`, pinned image `suppliersheet-sandbox:v4`):
 - `test_6_convex_economics_and_zero_marginal_gain_copy` — **PASS**
 - `test_7_validator_consensus_and_holdout_hash_enforcement` — **PASS**
 
-### 2. Live Finney Testnet Validator Dry-Run (`wss://test.finney.opentensor.ai:443`)
-Evaluated on real Finney Testnet block **`8718690`** (`reveal_block_hash = 0xdb841ecd55219508aa6dbd0f8bf36a41e3cd18026c9ba57acaca8bacf79fead0`, `bittensor==11.3.16`) against an external SHA-256-verified private holdout bundle inside real Docker:
+### 2. Live Finney Testnet Deployment (`netuid 761`, `wss://test.finney.opentensor.ai:443`)
 
-| UID | Miner | Commit Block | Raw Score | Marginal Score | Effective Score | Assigned Weight |
+All on-chain extrinsics executed live on Bittensor Finney Testnet (`bittensor==11.3.16`):
+
+| On-Chain Step | Block | Extrinsic ID | Block Hash / Proof |
+|---|---:|---|---|
+| **Subnet Created (`netuid 761`)** | `8719532` | `8719532-0007` | `0xabd6ebf24d45b3169e3d941c0b6747dbe77d45730c8402976e834bfca5b83f5b` |
+| **Emissions Activated (`hparams start`)** | `8719743` | `8719743-0011` | `0x72f273c0c4c4a491f486fe73710086cddae377ecb0ea8a8f87e2b6f6b5b0c1f4` |
+| **Miner `UID 1` (`miner_partial`) Registered** | `8719749` | `8719749-0007` | `5ChXiAYrumdPi6VVEHc3QXGpfiHMscDBk7HjbUesKirLNKsR` |
+| **Miner `UID 2` (`miner_strong`) Registered** | `8719751` | `8719751-0007` | `5CmFFAYPsFZByjq8wvwbtNhTpYmVVuiKmt8W1A7LjXLtKYGi` |
+| **Live Docker-Scored `set_weights` (`reveal_round 35059705`)** | `8719754` | `8719754-0006` | `0xe4a93db68e30b9cad759d09b6a5962fbc217d6197617d951544be4424fad7b46` |
+
+Validator (`UID 0`, `5GnWuRuwwXVzxyDe5h8rTE6pUQMHHmf8xYkYauZNFRVa4KWY`) evaluated committed miners inside real Docker (`suppliersheet-sandbox:v4`) against the SHA-256-verified external private holdout (`2cc1ff1dbfb84589...`) using live reveal block `8719751` (`0x9cd72b7c1a6124e198ac8ad7ea8f137a74659c2934d66192886afb440bd74426`) and committed on-chain weights:
+
+| UID | Miner | Commit Block | Raw Score | Marginal Score | Effective Score | On-Chain Weight |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | `naive_s1_only` | 100 | `0.0000` | `0.0000` | `0.000000` | **`0.0000`** |
-| 2 | `partial_no_basis` | 101 | `0.4800` | `0.4800` | `0.081838` | **`0.0972`** |
-| 3 | `strong_general` | 102 | `1.0000` | `0.5200` | `0.760000` | **`0.9028`** |
-| 4 | `rewritten_copy_of_3` (+extra line) | 105 | `1.0000` | `0.0000` | `0.000000` | **`0.0000`** |
+| 1 | `miner_partial` | 8719749 | `0.4800` | `0.4800` | `0.081838` | **`0.0972`** |
+| 2 | `miner_strong` | 8719751 | `1.0000` | `0.5200` | `0.760000` | **`0.9028`** |
+| 3 | `rewritten_copy_of_2` (+extra line) | 8719752 | `1.0000` | `0.0000` | `0.000000` | **`0.0000`** *(excluded)* |
 
 ---
 
@@ -79,10 +89,9 @@ python3 subnet_validator.py \
 
 ## Current Status & Roadmap to Final Submission (Jan 19)
 
-- **Done (Checkpoint #2 Core):** Hardened Docker sandbox, deterministic on-chain block-hash seeding, SHA-256 holdout integrity verification, crash-proof scoring, convex marginal-gated weights, live Finney Testnet `Subtensor` connection (`bittensor==11.3.16`), funded Finney Testnet wallet (`3.0000 tTAO`).
-- **In Progress (Testnet Slot):** Automated registration loop waiting for the next Finney Testnet `netuid` cooldown window (~2.4h global rate limit) to register our live subnet and publish an on-chain `set_weights` extrinsic.
+- **Done (Checkpoint #2 Live Prototype):** Hardened Docker sandbox (`suppliersheet-sandbox:v4` with `--pull=never`), deterministic on-chain block-hash seeding, SHA-256 holdout integrity verification, crash-proof scoring, convex marginal-gated weights, **live Finney Testnet `netuid 761` registered (`8719532-0007`), activated (`8719743-0011`), 2 live miner UIDs registered (`UID 1`, `UID 2`), and real Docker-scored `set_weights` committed on-chain (`8719754-0006`, `reveal_round 35059705`)**.
 - **Planned Before Jan 19 Final:**
-  1. Live multi-miner Finney Testnet loop (`netuid` + registered validator & 3 miner hotkeys + continuous `set_weights`).
+  1. Continuous multi-epoch validator daemon + axon/dendrite commit-reveal miner loop on `netuid 761`.
   2. Expanded private holdout dataset of 10+ anonymized real-world B2B wholesale sheets (XLSX/CSV/TSV).
   3. Streaming stdout cap in `sandbox.py` and digest-pinned base image (`python:3.12-alpine@sha256:...`).
   4. Interactive before/after web demo showing an offline converter normalizing a messy supplier sheet with zero cloud calls.
