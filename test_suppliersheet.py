@@ -28,6 +28,8 @@ from sandbox import run_converter_in_sandbox
 from validator import evaluate_epoch, load_private_holdout, make_commitment, perturb_sheet_and_gt, score_predictions
 
 BACKEND = os.environ.get("SUPPLIERSHEET_BACKEND", "docker" if shutil.which("docker") else "local_dev")
+if BACKEND == "local_dev":
+    os.environ["SUPPLIERSHEET_ALLOW_UNSAFE_LOCAL_DEV"] = "1"
 BLOCK_HASH_A = "0x9f4c2a8b1e7d6c5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a"
 BLOCK_HASH_B = "0x111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000"
 
@@ -192,12 +194,12 @@ def convert(x):
         inf_miner = "import re\ndef convert(t): return [{'sku': s, 'unit_price': float('inf'), 'pack_qty': float('inf'), 'pack_price': 1.0, 'currency': 'EUR'} for s in re.findall(r'[A-Z]{2,4}-\\d{4}', t)]"
         bomb_miner = "def convert(t): return [{'sku': 'X'*500000, 'unit_price': 1.0, 'pack_qty': 1, 'pack_price': 1.0, 'currency': 'EUR'}]"
         subs = [
-            {"uid": 1, "name": "inf_attacker", "commit_block": 100, "code": inf_miner, "salt": "a", "commitment": make_commitment(inf_miner, "a")},
-            {"uid": 2, "name": "stdout_bomb", "commit_block": 101, "code": bomb_miner, "salt": "b", "commitment": make_commitment(bomb_miner, "b")},
-            {"uid": "bad_uid", "name": "malformed", "commit_block": 102, "code": None, "salt": 123, "commitment": None},
-            {"uid": 3, "name": "strong_honest", "commit_block": 103, "code": STRONG_MINER_CODE, "salt": "c", "commitment": make_commitment(STRONG_MINER_CODE, "c")},
+            {"uid": 1, "hotkey": "5Hk1", "name": "inf_attacker", "commit_block": 100, "code": inf_miner, "salt": "a", "commitment": make_commitment(inf_miner, "a", "5Hk1")},
+            {"uid": 2, "hotkey": "5Hk2", "name": "stdout_bomb", "commit_block": 101, "code": bomb_miner, "salt": "b", "commitment": make_commitment(bomb_miner, "b", "5Hk2")},
+            {"uid": "bad_uid", "hotkey": "5HkBad", "name": "malformed", "commit_block": 102, "code": None, "salt": 123, "commitment": None},
+            {"uid": 3, "hotkey": "5Hk3", "name": "strong_honest", "commit_block": 103, "code": STRONG_MINER_CODE, "salt": "c", "commitment": make_commitment(STRONG_MINER_CODE, "c", "5Hk3")},
         ]
-        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND)
+        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
         by_name = {m["name"]: m for m in rep["miners"]}
         self.assertEqual(by_name["inf_attacker"]["weight"], 0.0)
         self.assertEqual(by_name["stdout_bomb"]["weight"], 0.0)
@@ -236,12 +238,12 @@ def convert(x):
     def test_6_convex_economics_and_zero_marginal_gain_copy(self):
         rewritten_copy = STRONG_MINER_CODE.replace("results", "output_rows") + "\nDUMMY_TAG = 'extra_line'\n"
         subs = [
-            {"uid": 1, "name": "partial", "commit_block": 100, "code": PARTIAL_MINER_CODE, "salt": "a", "commitment": make_commitment(PARTIAL_MINER_CODE, "a")},
-            {"uid": 2, "name": "strong_author", "commit_block": 101, "code": STRONG_MINER_CODE, "salt": "b", "commitment": make_commitment(STRONG_MINER_CODE, "b")},
-            {"uid": 3, "name": "rewritten_copier", "commit_block": 105, "code": rewritten_copy, "salt": "c", "commitment": make_commitment(rewritten_copy, "c")},
-            {"uid": 4, "name": "missing_commit_block", "code": STRONG_MINER_CODE, "salt": "d", "commitment": make_commitment(STRONG_MINER_CODE, "d")},
+            {"uid": 1, "hotkey": "5Hk1", "name": "partial", "commit_block": 100, "code": PARTIAL_MINER_CODE, "salt": "a", "commitment": make_commitment(PARTIAL_MINER_CODE, "a", "5Hk1")},
+            {"uid": 2, "hotkey": "5Hk2", "name": "strong_author", "commit_block": 101, "code": STRONG_MINER_CODE, "salt": "b", "commitment": make_commitment(STRONG_MINER_CODE, "b", "5Hk2")},
+            {"uid": 3, "hotkey": "5Hk3", "name": "rewritten_copier", "commit_block": 105, "code": rewritten_copy, "salt": "c", "commitment": make_commitment(rewritten_copy, "c", "5Hk3")},
+            {"uid": 4, "hotkey": "5Hk4", "name": "missing_commit_block", "code": STRONG_MINER_CODE, "salt": "d", "commitment": make_commitment(STRONG_MINER_CODE, "d", "5Hk4")},
         ]
-        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND)
+        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
         by_name = {m["name"]: m for m in rep["miners"]}
         self.assertEqual(by_name["strong_author"]["raw_score"], 1.0)
         self.assertGreater(by_name["strong_author"]["weight"], 0.85)
@@ -253,11 +255,11 @@ def convert(x):
     def test_7_validator_consensus_and_holdout_hash_enforcement(self):
         _, expected_hash = load_private_holdout(self.holdout_dir)
         subs = [
-            {"uid": 1, "name": "partial", "commit_block": 100, "code": PARTIAL_MINER_CODE, "salt": "a", "commitment": make_commitment(PARTIAL_MINER_CODE, "a")},
-            {"uid": 2, "name": "strong", "commit_block": 101, "code": STRONG_MINER_CODE, "salt": "b", "commitment": make_commitment(STRONG_MINER_CODE, "b")},
+            {"uid": 1, "hotkey": "5Hk1", "name": "partial", "commit_block": 100, "code": PARTIAL_MINER_CODE, "salt": "a", "commitment": make_commitment(PARTIAL_MINER_CODE, "a", "5Hk1")},
+            {"uid": 2, "hotkey": "5Hk2", "name": "strong", "commit_block": 101, "code": STRONG_MINER_CODE, "salt": "b", "commitment": make_commitment(STRONG_MINER_CODE, "b", "5Hk2")},
         ]
-        rep1 = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, expected_holdout_hash=expected_hash, sandbox_backend=BACKEND)
-        rep2 = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, expected_holdout_hash=expected_hash, sandbox_backend=BACKEND)
+        rep1 = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, expected_holdout_hash=expected_hash, sandbox_backend=BACKEND, reveal_block=200)
+        rep2 = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, expected_holdout_hash=expected_hash, sandbox_backend=BACKEND, reveal_block=200)
         self.assertEqual(rep1["holdout_bundle_hash"], expected_hash)
         self.assertEqual(
             [(m["uid"], m["weight"], m["raw_score"]) for m in rep1["miners"]],
@@ -267,7 +269,181 @@ def convert(x):
         with self.assertRaises(ValueError):
             evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, expected_holdout_hash="0" * 64, sandbox_backend=BACKEND)
 
+    def test_8_streaming_stdout_flood_killed_without_oom(self):
+        # Directly flood stdout using re.__globals__ (bypassing runner JSON size check) so we
+        # genuinely prove the HOST streaming cap (`OUTPUT_STREAM_CAP_EXCEEDED` / `DOCKER_OUTPUT_STREAM_CAP_EXCEEDED`)!
+        flood_miner = (
+            "import re\n"
+            "def convert(t):\n"
+            "    sys_mod = re.compile.__globals__['__builtins__']['__import__']('sys')\n"
+            "    for _ in range(120):\n"
+            "        sys_mod.stdout.write('A' * 4096)\n"
+            "        sys_mod.stdout.flush()\n"
+            "    return []\n"
+        )
+        res = run_converter_in_sandbox(flood_miner, "a,b\n1,2", backend=BACKEND, skip_ast_gate=True)
+        self.assertFalse(res["ok"])
+        self.assertIn(
+            res["error"],
+            ("OUTPUT_STREAM_CAP_EXCEEDED", "DOCKER_OUTPUT_STREAM_CAP_EXCEEDED"),
+            f"Expected host streaming cap error, got: {res['error']}",
+        )
+
+    def test_9_digest_pinning_and_onchain_commitment_overlay(self):
+        from subnet_validator import apply_onchain_commitments, build_demo_snapshot
+        if BACKEND == "docker":
+            res_bad = run_converter_in_sandbox(
+                STRONG_MINER_CODE, "a,b\n1,2", backend="docker", expected_image_digest="sha256:" + "0" * 64
+            )
+            self.assertFalse(res_bad["ok"])
+            self.assertIn("SANDBOX_IMAGE_DIGEST_MISMATCH", res_bad["error"])
+
+        subs = [
+            {"uid": 1, "hotkey": "5FakeSpoof", "name": "strong", "commit_block": 1, "code": STRONG_MINER_CODE, "salt": "s1", "commitment": "spoof"},
+            {"uid": 2, "hotkey": "5Hk2", "name": "uncommitted", "commit_block": 1, "code": PARTIAL_MINER_CODE, "salt": "s2", "commitment": make_commitment(PARTIAL_MINER_CODE, "s2", "5Hk2")},
+        ]
+        # On-chain state overrides commitment, commit_block, AND hotkey!
+        onchain = {
+            1: {"commitment": make_commitment(STRONG_MINER_CODE, "s1", "5RealOnChainHk1"), "commit_block": 150, "hotkey": "5RealOnChainHk1"},
+        }
+        overlaid = apply_onchain_commitments(subs, onchain)
+        rep = evaluate_epoch(overlaid, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
+        by_uid = {m["uid"]: m for m in rep["miners"]}
+        self.assertTrue(by_uid[1]["commit_ok"])
+        self.assertEqual(by_uid[1]["commit_block"], 150)
+        self.assertEqual(by_uid[1]["weight"], 1.0)
+        self.assertFalse(by_uid[2]["commit_ok"])
+        self.assertEqual(by_uid[2]["weight"], 0.0)
+
+        snap = build_demo_snapshot(761, "test", [{"epoch_index": 1, "reveal_block": 200, "report": rep}], overlaid, BACKEND)
+        self.assertEqual(snap["schema_version"], "suppliersheet.demo.v5")
+        self.assertEqual(len(snap["public_before_after"]), 3)
+        self.assertGreater(len(snap["public_before_after"][0]["converted_rows"]), 0)
+
+    def test_10_p0_security_fixes_zero_stderr_leak_commit_after_reveal_hotkey_and_dups(self):
+        # 1. P0 #3: Malicious miner tries to exfiltrate private holdout text via RuntimeError(raw_text)
+        exfil_miner = "def convert(raw_text):\n    raise ValueError('LEAK:' + raw_text[:200])\n"
+        # 2. P0 #2: Copycat replays UID 1's commitment hash under a different hotkey
+        author_commit = make_commitment(STRONG_MINER_CODE, "salt1", "5AuthorHk")
+        # 3. P0 #1: Late commit with commit_block >= reveal_block MUST be rejected
+        subs = [
+            {"uid": 1, "hotkey": "5AuthorHk", "name": "honest_author", "commit_block": 150, "code": STRONG_MINER_CODE, "salt": "salt1", "commitment": author_commit},
+            {"uid": 2, "hotkey": "5ExfilHk", "name": "exfil_attacker", "commit_block": 100, "code": exfil_miner, "salt": "s2", "commitment": make_commitment(exfil_miner, "s2", "5ExfilHk")},
+            {"uid": 3, "hotkey": "5ReplayHk", "name": "hotkey_replayer", "commit_block": 101, "code": STRONG_MINER_CODE, "salt": "salt1", "commitment": author_commit},
+            {"uid": 4, "hotkey": "5LateHk", "name": "after_reveal", "commit_block": 200, "code": STRONG_MINER_CODE, "salt": "s4", "commitment": make_commitment(STRONG_MINER_CODE, "s4", "5LateHk")},
+        ]
+        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
+        rep_json = json.dumps(rep)
+        # ZERO characters of private holdout text or 'LEAK:' may appear anywhere in the report!
+        self.assertNotIn("LEAK:", rep_json)
+        self.assertNotIn("Synth Alpha", rep_json)
+        self.assertNotIn("SYNTH CI SHEET", rep_json)
+
+        by_name = {m["name"]: m for m in rep["miners"]}
+        self.assertEqual(by_name["honest_author"]["weight"], 1.0)
+        self.assertEqual(by_name["exfil_attacker"]["weight"], 0.0)
+        self.assertEqual(by_name["hotkey_replayer"]["weight"], 0.0)
+        self.assertIn("COMMIT_REVEAL_MISMATCH", by_name["hotkey_replayer"]["errors"])
+        self.assertEqual(by_name["after_reveal"]["weight"], 0.0)
+        self.assertIn("COMMIT_AFTER_REVEAL_BLOCK", by_name["after_reveal"]["errors"])
+
+        # 4. P1: Duplicate SKUs in miner predictions MUST be penalized
+        gt = [{"sku": "SYA-1001", "unit_price": 1.0, "pack_qty": 10, "pack_price": 10.0, "currency": "EUR"}]
+        sc_dup = score_predictions([
+            {"sku": "SYA-1001", "unit_price": 1.0, "pack_qty": 10, "pack_price": 10.0, "currency": "EUR"},
+            {"sku": "SYA-1001", "unit_price": 1.0, "pack_qty": 10, "pack_price": 10.0, "currency": "EUR"},
+        ], gt)
+        self.assertEqual(sc_dup["extra_skus"], 1)
+        self.assertLess(sc_dup["score"], 1.0)
+
+        # 5. P1: Multi-hyphen SKU perturbs cleanly via rsplit("-", 1)
+        multi = "SKU;Price\nAB-CD-1001;10.00 USD\n"
+        mt, mg = perturb_sheet_and_gt(multi, [{"sku": "AB-CD-1001", "unit_price": 10.0, "pack_qty": 1, "pack_price": 10.0, "currency": "USD"}], ";", seed=42)
+        self.assertTrue(mg[0]["sku"].startswith("AB-CD-"))
+        self.assertIn(mg[0]["sku"], mt)
+
+    def test_11_p0_crash_hardening_self_update_transport_and_parser_edge_cases(self):
+        from subnet_validator import build_submissions_from_onchain, read_onchain_commitments
+
+        # 1. P0-3: Missing name, 200K AST recursion/memory bomb, lone UTF-16 surrogate NEVER crash epoch!
+        ast_bomb = "x=" + "-" * 200000 + "1"
+        surrogate_code = "def convert(t):\n    return [{'sku': '\ud800'}]"
+        subs = [
+            {"uid": 1, "hotkey": "5HkNoName", "commit_block": 100, "code": STRONG_MINER_CODE, "salt": "s1", "commitment": make_commitment(STRONG_MINER_CODE, "s1", "5HkNoName")},
+            {"uid": 2, "hotkey": "5HkBomb", "name": "ast_bomb", "commit_block": 101, "code": ast_bomb, "salt": "s2", "commitment": "deadbeef"},
+            {"uid": 3, "hotkey": "5HkSurr", "name": "surrogate", "commit_block": 102, "code": surrogate_code, "salt": "s3", "commitment": "deadbeef"},
+        ]
+        rep = evaluate_epoch(subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
+        by_uid = {m["uid"]: m for m in rep["miners"]}
+        self.assertEqual(by_uid[1]["weight"], 1.0)
+        self.assertEqual(by_uid[1]["name"], "uid_1")
+        self.assertEqual(by_uid[2]["weight"], 0.0)
+        self.assertIn("CODE_TOO_LARGE", by_uid[2]["errors"])
+        self.assertEqual(by_uid[3]["weight"], 0.0)
+        self.assertIn("INVALID_CODE_ENCODING", by_uid[3]["errors"])
+
+        # 2. P1: Self-update priority per hotkey protects author from copier holding old code
+        subs_upgrade = [
+            {"uid": 10, "hotkey": "5CopierHk", "name": "copier", "commit_block": 120, "code": STRONG_MINER_CODE, "salt": "c", "commitment": make_commitment(STRONG_MINER_CODE, "c", "5CopierHk")},
+            {"uid": 11, "hotkey": "5AuthorHk", "name": "author_v2", "commit_block": 140, "code": STRONG_MINER_CODE + "\n# v2\n", "salt": "a", "commitment": make_commitment(STRONG_MINER_CODE + "\n# v2\n", "a", "5AuthorHk")},
+        ]
+        rep_up = evaluate_epoch(
+            subs_upgrade,
+            reveal_block_hash=BLOCK_HASH_A,
+            holdout_dir=self.holdout_dir,
+            sandbox_backend=BACKEND,
+            reveal_block=200,
+            prior_hotkey_blocks={"5AuthorHk": 100},
+        )
+        by_name = {m["name"]: m for m in rep_up["miners"]}
+        self.assertEqual(by_name["author_v2"]["weight"], 1.0)
+        self.assertEqual(by_name["copier"]["weight"], 0.0)
+
+        # 3. P0-4 & P0-7: SDK v11 read("commitments") + decentralized artifact URL fetch
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as af:
+            json.dump({"name": "fetched_strong", "code": STRONG_MINER_CODE, "salt": "s_fetch"}, af)
+            art_path = Path(af.name)
+        try:
+            c_hash = make_commitment(STRONG_MINER_CODE, "s_fetch", "5RemoteHk")
+
+            class _MockV11Subtensor:
+                def read(self, name, **kwargs):
+                    assert name == "commitments" and kwargs.get("netuid") == 761
+                    return [{"uid": 7, "hotkey": "5RemoteHk", "block": 110, "commitment": f"{c_hash}|{art_path.as_uri()}"}]
+
+            oc = read_onchain_commitments(_MockV11Subtensor(), 761)
+            fetched_subs = build_submissions_from_onchain(oc)
+            rep_fetch = evaluate_epoch(fetched_subs, reveal_block_hash=BLOCK_HASH_A, holdout_dir=self.holdout_dir, sandbox_backend=BACKEND, reveal_block=200)
+            self.assertEqual(rep_fetch["miners"][0]["name"], "fetched_strong")
+            self.assertEqual(rep_fetch["miners"][0]["weight"], 1.0)
+        finally:
+            art_path.unlink(missing_ok=True)
+
+        # 4. P1: Parser blind spots (EU 1.250, 24 x 500ml, "Total Care Paste", SEK, Net over RRP, AB1001)
+        edge_csv = (
+            "SKU;Product Name;Pack;RRP Price SEK;Net Price SEK\n"
+            "AB1001;Total Care Paste;24 x 500ml;9.99;1.250\n"
+        )
+        res_edge = run_converter_in_sandbox(STRONG_MINER_CODE, edge_csv, backend=BACKEND)
+        self.assertTrue(res_edge["ok"], res_edge)
+        self.assertEqual(len(res_edge["rows"]), 1)
+        r0 = res_edge["rows"][0]
+        self.assertEqual(r0["sku"], "AB1001")
+        self.assertEqual(r0["pack_qty"], 24)
+        self.assertEqual(r0["currency"], "SEK")
+        self.assertAlmostEqual(r0["unit_price"], 1250.0, places=2)
+
+        # 5. P1: Relative price tolerance rejects 33% error on low-price items ($0.03 vs $0.04)
+        sc_low = score_predictions(
+            [{"sku": "SYA-1001", "unit_price": 0.04, "pack_qty": 10, "pack_price": 0.30, "currency": "USD"}],
+            [{"sku": "SYA-1001", "unit_price": 0.03, "pack_qty": 10, "pack_price": 0.30, "currency": "USD"}],
+        )
+        self.assertEqual(sc_low["exact_rows"], 0)
+        mini = "SKU;Desc;Pack;Price\nPRO-X1-1001;Widget;10 pcs;12.00 EUR\n"
+        mt, mg = perturb_sheet_and_gt(mini, [{"sku": "PRO-X1-1001", "unit_price": 1.2, "pack_qty": 10, "pack_price": 12.0, "currency": "EUR"}], ";", seed=42)
+        self.assertTrue(mg[0]["sku"].startswith("PRO-X1-"))
+
 
 if __name__ == "__main__":
-    print(f"Running SupplierSheet v4.1 tests with BACKEND={BACKEND}")
+    print(f"Running SupplierSheet v5 tests with BACKEND={BACKEND}")
     unittest.main(verbosity=2)

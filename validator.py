@@ -118,7 +118,11 @@ def perturb_sheet_and_gt(raw_text: str, gt_rows: list[dict], delimiter: str, see
             continue
 
         g = gt_by_sku[matched_sku]
-        prefix, num_s = matched_sku.split("-")
+        if "-" not in matched_sku:
+            raise ValueError(f"SKU {matched_sku} missing '-' separator for perturbation")
+        prefix, num_s = matched_sku.rsplit("-", 1)
+        if not num_s.isdigit():
+            raise ValueError(f"SKU {matched_sku} suffix '{num_s}' must be numeric")
         new_num = (int(num_s) + sku_offset) % 9000 + 1000
         new_sku = f"{prefix}-{new_num}"
 
@@ -226,11 +230,16 @@ def score_predictions(pred_rows: list, gt_rows: list) -> dict:
     """
     gt_by_sku = {r["sku"]: r for r in gt_rows}
     pred_by_sku = {}
+    dup_skus = 0
     for r in pred_rows:
         if isinstance(r, dict) and isinstance(r.get("sku"), str):
-            pred_by_sku[r["sku"].strip()] = r
+            sku_key = r["sku"].strip()
+            if sku_key in pred_by_sku:
+                dup_skus += 1
+            else:
+                pred_by_sku[sku_key] = r
 
-    extra_skus = max(0, len(pred_by_sku) - len(set(pred_by_sku) & set(gt_by_sku)))
+    extra_skus = dup_skus + max(0, len(pred_by_sku) - len(set(pred_by_sku) & set(gt_by_sku)))
     precision_penalty = max(0.0, 1.0 - 0.15 * extra_skus)
 
     exact_rows = 0
@@ -249,11 +258,13 @@ def score_predictions(pred_rows: list, gt_rows: list) -> dict:
         pp = _safe_finite_float(p.get("pack_price"))
         curr = p.get("currency")
 
-        if up is not None and abs(up - g["unit_price"]) <= 0.01:
+        unit_tol = max(0.0005, abs(g["unit_price"]) * 0.001)
+        pack_tol = max(0.005, abs(g["pack_price"]) * 0.001)
+        if up is not None and abs(up - g["unit_price"]) <= unit_tol:
             hits += 1
         if pq is not None and pq == g["pack_qty"]:
             hits += 1
-        if pp is not None and abs(pp - g["pack_price"]) <= 0.05:
+        if pp is not None and abs(pp - g["pack_price"]) <= pack_tol:
             hits += 1
         if isinstance(curr, str) and curr.strip().upper() == g["currency"]:
             hits += 1
@@ -279,8 +290,16 @@ def score_predictions(pred_rows: list, gt_rows: list) -> dict:
     }
 
 
-def make_commitment(code: str, salt: str) -> str:
-    return hashlib.sha256((code + "::" + salt).encode("utf-8")).hexdigest()
+MIN_MARGINAL_GAIN = 0.05  # Require >=5% marginal row-level improvement to defeat 1-line patch copies
+
+
+def make_commitment(code: str, salt: str, hotkey: str = "") -> str:
+    """Binds commitment hash to miner hotkey + code + salt so another UID cannot replay it."""
+    hk = str(hotkey or "").strip()
+    if not hk:
+        raise ValueError("hotkey is required to bind commitment to miner identity")
+    payload = f"suppliersheet:v5:{hk}::{code}::{salt}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def evaluate_epoch(
@@ -289,6 +308,8 @@ def evaluate_epoch(
     holdout_dir: str | Path | None = None,
     expected_holdout_hash: str | None = None,
     sandbox_backend: str = "docker",
+    reveal_block: int | None = None,
+    prior_hotkey_blocks: dict[str, int] | None = None,
 ) -> dict:
     """
     Runs a consensus-safe validator epoch on external private holdout sheets.
@@ -296,7 +317,11 @@ def evaluate_epoch(
       for all validators; report MUST only be published after commit/reveal window closes).
     - `holdout_dir`: external private validator directory (defaults to `$SUPPLIERSHEET_HOLDOUT_DIR`).
     - `expected_holdout_hash`: optional SHA-256 bundle hash to enforce byte-identical holdout consensus.
+    - `prior_hotkey_blocks`: optional {hotkey: earliest_valid_commit_block} map so an author who
+      upgrades their own converter keeps their earliest priority block instead of losing to a copier.
     """
+    from sandbox import MAX_CODE_BYTES
+
     hdir = holdout_dir or os.environ.get("SUPPLIERSHEET_HOLDOUT_DIR")
     if not hdir:
         raise ValueError("holdout_dir or SUPPLIERSHEET_HOLDOUT_DIR must be provided")
@@ -318,23 +343,43 @@ def evaluate_epoch(
         if not isinstance(sub, dict):
             continue
         uid = sub.get("uid")
+        hotkey = sub.get("hotkey")
         cb = sub.get("commit_block")
         code = sub.get("code")
         salt = sub.get("salt")
         commitment = sub.get("commitment")
+        safe_name = str(sub.get("name") or f"uid_{uid}")
         errs = []
         if not isinstance(uid, int) or isinstance(uid, bool) or uid < 0:
             errs.append("INVALID_UID")
+        if not isinstance(hotkey, str) or not hotkey.strip():
+            errs.append("INVALID_HOTKEY")
         if not isinstance(cb, int) or isinstance(cb, bool) or cb <= 0:
             errs.append("INVALID_COMMIT_BLOCK")
+        elif reveal_block is not None and cb >= reveal_block:
+            errs.append("COMMIT_AFTER_REVEAL_BLOCK")
         if not isinstance(code, str) or not code.strip():
             errs.append("INVALID_CODE")
+        else:
+            try:
+                code_bytes = code.encode("utf-8")
+                if len(code_bytes) > MAX_CODE_BYTES:
+                    errs.append("CODE_TOO_LARGE")
+            except UnicodeEncodeError:
+                errs.append("INVALID_CODE_ENCODING")
         if not isinstance(salt, str) or not isinstance(commitment, str):
             errs.append("INVALID_COMMIT_FIELDS")
+        else:
+            try:
+                salt.encode("utf-8")
+                commitment.encode("utf-8")
+            except UnicodeEncodeError:
+                errs.append("INVALID_COMMIT_ENCODING")
         if errs:
             rejected_results.append({
                 "uid": uid,
-                "name": str(sub.get("name", "unknown")),
+                "hotkey": str(hotkey or ""),
+                "name": safe_name,
                 "commit_block": cb,
                 "commit_ok": False,
                 "ast_hash": canonical_ast_hash(code) if isinstance(code, str) else "",
@@ -348,59 +393,84 @@ def evaluate_epoch(
         else:
             valid_subs.append(sub)
 
-    ordered = sorted(valid_subs, key=lambda s: (s["commit_block"], s["uid"]))
+    prior_map = prior_hotkey_blocks or {}
+
+    def _priority_block(s: dict) -> int:
+        hk = s["hotkey"].strip()
+        cb = s["commit_block"]
+        prev = prior_map.get(hk)
+        if isinstance(prev, int) and 0 < prev < cb:
+            return prev
+        return cb
+
+    ordered = sorted(valid_subs, key=lambda s: (_priority_block(s), s["commit_block"], s["uid"]))
     best_prior_row_score: dict[tuple[str, str], float] = {}
 
     miner_results = []
     for sub in ordered:
-        ast_hash = canonical_ast_hash(sub["code"])
-        expected_commit = make_commitment(sub["code"], sub["salt"])
-        commit_ok = expected_commit == sub["commitment"]
-
+        safe_name = str(sub.get("name") or f"uid_{sub['uid']}")
+        ast_hash = ""
+        commit_ok = False
         per_file = {}
         raw_scores = []
         sandbox_errors = []
         marginal_gain_sum = 0.0
 
-        if not commit_ok:
-            sandbox_errors.append("COMMIT_REVEAL_MISMATCH")
-        else:
-            for fname, (mut_text, mut_gt) in holdout_challenges.items():
-                res = run_converter_in_sandbox(sub["code"], mut_text, backend=sandbox_backend)
-                if not res["ok"]:
-                    sandbox_errors.append(f"{fname}: {res['error']}")
-                    sc = {
-                        "score": 0.0,
-                        "exact_rows": 0,
-                        "total_gt_rows": len(mut_gt),
-                        "extra_skus": 0,
-                        "row_scores": {g["sku"]: 0.0 for g in mut_gt},
-                    }
-                else:
-                    sc = score_predictions(res["rows"], mut_gt)
+        try:
+            ast_hash = canonical_ast_hash(sub["code"])
+            expected_commit = make_commitment(sub["code"], sub["salt"], sub["hotkey"])
+            commit_ok = expected_commit == sub["commitment"]
 
-                for sku, r_score in sc["row_scores"].items():
-                    key = (fname, sku)
-                    prev_best = best_prior_row_score.get(key, 0.0)
-                    if r_score > prev_best:
-                        marginal_gain_sum += (r_score - prev_best)
-                        best_prior_row_score[key] = r_score
+            if not commit_ok:
+                sandbox_errors.append("COMMIT_REVEAL_MISMATCH")
+            else:
+                for fname, (mut_text, mut_gt) in holdout_challenges.items():
+                    res = run_converter_in_sandbox(sub["code"], mut_text, backend=sandbox_backend)
+                    if not res["ok"]:
+                        sandbox_errors.append(f"{fname}: {res['error']}")
+                        sc = {
+                            "score": 0.0,
+                            "exact_rows": 0,
+                            "total_gt_rows": len(mut_gt),
+                            "extra_skus": 0,
+                            "row_scores": {g["sku"]: 0.0 for g in mut_gt},
+                        }
+                    else:
+                        sc = score_predictions(res["rows"], mut_gt)
 
-                raw_scores.append(sc["score"])
-                per_file[fname] = {k: v for k, v in sc.items() if k != "row_scores"}
+                    for sku, r_score in sc["row_scores"].items():
+                        key = (fname, sku)
+                        prev_best = best_prior_row_score.get(key, 0.0)
+                        if r_score > prev_best:
+                            marginal_gain_sum += (r_score - prev_best)
+                            best_prior_row_score[key] = r_score
+
+                    raw_scores.append(sc["score"])
+                    per_file[fname] = {k: v for k, v in sc.items() if k != "row_scores"}
+        except Exception:
+            # One miner failing must NEVER crash the validator epoch or leak internal details
+            commit_ok = False
+            raw_scores = []
+            marginal_gain_sum = 0.0
+            sandbox_errors.append("MINER_EVALUATION_ERROR")
 
         raw_score = round(sum(raw_scores) / max(1, len(raw_scores)), 4) if raw_scores else 0.0
         marginal_score = round(marginal_gain_sum / max(1, total_gt_rows), 4) if commit_ok else 0.0
 
-        # Convex quality reward gated strictly on positive marginal improvement:
-        #   - Any submission with zero marginal row-level improvement earns strictly 0.0000
-        #   - Strong complete converter (raw=1.0) dominates partial early solver (~90.3% vs ~9.7%)
-        effective_score = round((raw_score ** 3) * (0.5 + 0.5 * marginal_score), 6) if marginal_score > 0.0 else 0.0
+        # Convex quality reward gated strictly on meaningful marginal improvement (>= MIN_MARGINAL_GAIN):
+        #   - Any copy with zero or trivial (<5%) marginal row-level improvement earns strictly 0.0000
+        #   - Incremental patchers are paid proportionally to their actual marginal delta, not full raw^3
+        if marginal_score >= MIN_MARGINAL_GAIN:
+            effective_score = round((raw_score ** 3) * marginal_score, 6)
+        else:
+            effective_score = 0.0
 
         miner_results.append({
             "uid": sub["uid"],
-            "name": sub["name"],
+            "hotkey": sub["hotkey"],
+            "name": safe_name,
             "commit_block": sub["commit_block"],
+            "priority_block": _priority_block(sub),
             "commit_ok": commit_ok,
             "ast_hash": ast_hash,
             "raw_score": raw_score,
@@ -436,10 +506,10 @@ if __name__ == "__main__":
     )
     rewritten_copy = STRONG_MINER_CODE + "\n# dummy line added to evade AST hash\nDUMMY_NOOP = 42\n"
     subs = [
-        {"uid": 1, "name": "naive_s1_only", "commit_block": 100, "code": NAIVE_MINER_CODE, "salt": "s1", "commitment": make_commitment(NAIVE_MINER_CODE, "s1")},
-        {"uid": 2, "name": "partial_no_basis", "commit_block": 101, "code": PARTIAL_MINER_CODE, "salt": "s2", "commitment": make_commitment(PARTIAL_MINER_CODE, "s2")},
-        {"uid": 3, "name": "strong_general", "commit_block": 102, "code": STRONG_MINER_CODE, "salt": "s3", "commitment": make_commitment(STRONG_MINER_CODE, "s3")},
-        {"uid": 4, "name": "rewritten_copy_of_3", "commit_block": 105, "code": rewritten_copy, "salt": "s4", "commitment": make_commitment(rewritten_copy, "s4")},
+        {"uid": 1, "hotkey": "5HkMiner1", "name": "naive_s1_only", "commit_block": 100, "code": NAIVE_MINER_CODE, "salt": "s1", "commitment": make_commitment(NAIVE_MINER_CODE, "s1", "5HkMiner1")},
+        {"uid": 2, "hotkey": "5HkMiner2", "name": "partial_no_basis", "commit_block": 101, "code": PARTIAL_MINER_CODE, "salt": "s2", "commitment": make_commitment(PARTIAL_MINER_CODE, "s2", "5HkMiner2")},
+        {"uid": 3, "hotkey": "5HkMiner3", "name": "strong_general", "commit_block": 102, "code": STRONG_MINER_CODE, "salt": "s3", "commitment": make_commitment(STRONG_MINER_CODE, "s3", "5HkMiner3")},
+        {"uid": 4, "hotkey": "5HkMiner4", "name": "rewritten_copy_of_3", "commit_block": 105, "code": rewritten_copy, "salt": "s4", "commitment": make_commitment(rewritten_copy, "s4", "5HkMiner4")},
     ]
-    report = evaluate_epoch(subs, reveal_block_hash=block_hash, holdout_dir=hdir, sandbox_backend=backend)
+    report = evaluate_epoch(subs, reveal_block_hash=block_hash, holdout_dir=hdir, sandbox_backend=backend, reveal_block=200)
     print(json.dumps(report, indent=2))

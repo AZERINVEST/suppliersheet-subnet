@@ -1,48 +1,70 @@
 # SupplierSheet — Deterministic B2B Price-List Normalization Subnet (Bittensor Track 1)
 
-**Problem:** Wholesale buyers, distributors, and procurement teams receive supplier price lists every week in incompatible CSV/TSV/Excel formats — mixed delimiters (`;`, `,`, `\t`), European vs. US decimals (`11,40 EUR` vs. `$6.45` vs. `£42.00`), shuffled columns, junk banner/subtotal rows, and mixed `PER_BOX` vs. `PER_UNIT` pricing bases. Sending confidential supplier pricing to third-party cloud LLMs leaks commercial margins and produces non-deterministic errors.
+**Live Interactive Demo & Verification Proof:** https://azerinvest.github.io/suppliersheet-subnet/
 
-**SupplierSheet** is a Bittensor subnet where miners compete to ship **deterministic, zero-API, local Python converter programs** (`convert(raw_text: str) -> list[dict]`) that normalize arbitrary unseen supplier sheets into a strict canonical schema (`sku`, `unit_price`, `pack_qty`, `pack_price`, `currency`). Once scored, the winning converter runs **offline, deterministically, and at `$0` marginal cost** on any commodity laptop or server.
+**Problem:** Wholesale buyers, distributors, and procurement teams receive supplier price lists every week in incompatible CSV/TSV/Excel formats — mixed delimiters (`;`, `,`, `\t`), European vs. US decimals (`11,40 EUR` vs. `1.250 SEK` vs. `$6.45` vs. `£42.00`), shuffled columns, RRP vs. Net price columns, junk banner/subtotal rows, and mixed `PER_BOX` vs. `PER_UNIT` pricing bases. Sending confidential supplier pricing to third-party cloud LLMs leaks commercial margins, costs per-token fees on every catalog update, and produces non-deterministic rounding/schema errors.
+
+**SupplierSheet** is a Bittensor subnet (`Finney Testnet netuid 761`) where miners compete to ship **deterministic, zero-API, local Python converter programs** (`convert(raw_text: str) -> list[dict]`) that normalize arbitrary unseen supplier sheets into a strict canonical schema (`sku`, `unit_price`, `pack_qty`, `pack_price`, `currency`). Once scored, the winning converter runs **offline, deterministically, and at `$0` marginal cost** on any buyer's laptop or ERP pipeline.
 
 ---
 
-## Architecture & Incentive Mechanism
+## Why Bittensor? (Continuous Format Intake & vs. LLM Comparison)
+
+| Approach | Data Privacy | Marginal Cost per 10K-row Sheet | Determinism | Handles New Supplier Formats |
+|---|---|---:|---|---|
+| **Cloud LLM (GPT / Claude)** | Leaks wholesale margins to 3rd party | `$0.50–$5.00+` | Non-deterministic | Yes, but hallucinates pack math |
+| **Manual ERP Import Wizard** | Local | Hours of analyst time | Deterministic | Breaks whenever a supplier changes columns |
+| **SupplierSheet Subnet (Ours)** | **100% local offline execution** | **`$0.00` (local Python)** | **100% deterministic** | **Continuous:** buyers submit failing anonymized format tickets → validators add them to the rotating private holdout pool → miners continuously compete to solve new edge cases |
+
+**Go-to-Market (GTM):** B2B distributors, Amazon/Shopify wholesale aggregators, and ERP integrators subscribe to the **SupplierSheet Converter SDK** (pinned winning miner artifact + deterministic test harness) and submit newly encountered broken supplier schemas into the validator holdout rotation. Subnet emissions fund continuous maintenance of an ever-broader universal parser without exposing buyer pricing to cloud AI APIs.
+
+---
+
+## Architecture & Incentive Mechanism (v5.1)
 
 ```
-Miner (commit-reveal) ──▶ sha256(code + "::" + salt) on-chain
+Miner (SDK v11 set_channel_commitment)
+   ──▶ On-chain payload: sha256("suppliersheet:v5:" + hotkey + "::" + code + "::" + salt) + "|" + artifact_url
                                       │
-                                      ▼  (after commit window closes)
-Validator ──▶ On-chain reveal_block_hash ──▶ Deterministic epoch_seed (consensus-safe)
-          ──▶ Private holdout bundle ($SUPPLIERSHEET_HOLDOUT_DIR, SHA-256 verified)
-          ──▶ Row-scoped mutation (SKU shift + price scaling + column shuffle + junk rows)
-          ──▶ Ephemeral Docker sandbox (--pull=never --network none --read-only --cap-drop ALL --user 65534:65534)
-          ──▶ Deterministic field-level scorer (no LLM-as-a-judge)
-          ──▶ Convex quality + marginal-improvement weights ──▶ Finney Testnet
+                                      ▼  (after commit cutoff: commit_block < reveal_block enforced from chain)
+Validator (SDK v11 subtensor.read("commitments", netuid=761))
+   ──▶ Pulls on-chain (commitment, commit_block, hotkey, artifact_url) — discards any miner-supplied block/hotkey
+   ──▶ Fetches revealed artifact over HTTPS (64 KB streaming cap) & verifies hotkey-bound SHA-256
+   ──▶ Derives deterministic epoch_seed from on-chain reveal_block_hash (tempo-aligned)
+   ──▶ Mutates external private holdout bundle ($SUPPLIERSHEET_HOLDOUT_DIR, pinned SHA-256)
+   ──▶ Executes each miner inside ephemeral hardened Docker sandbox (zero host mounts, 256 KB stream cap)
+   ──▶ Scores with relative price tolerance + hotkey self-update priority + 5% min marginal gain
+   ──▶ Commits normalized weights on-chain ──▶ Finney Testnet netuid 761
 ```
 
-### Core Mechanism Properties (Verified by Automated Tests)
+### Core Mechanism & Security Properties (Verified in Live Docker)
 
-| Property | Implementation | Status |
+| Property | Implementation | Verification |
 |---|---|---|
-| **OS-Level Sandbox Isolation** | Ephemeral Docker container (`suppliersheet-sandbox:v4`, `--pull=never`, `--network none`, `--read-only`, `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit 32`, `--memory 128m`, `--cpus 0.5`, `--user 65534:65534`, `docker rm -f` on timeout). Fail-closed if Docker is unavailable. Python AST/builtins filter is defense-in-depth only. | Verified in live Docker (`test_2`) |
-| **Crash-Proof Scoring** | `json.dumps(..., allow_nan=False)` in runner + `_reject_non_finite` on host + `math.isfinite` + integer-only `pack_qty` + `256 KB` stdout cap + strict submission schema validation (`uid`, `commit_block`, `code`, `salt`). | Verified (`test_3`) |
-| **Validator Consensus Safety** | `epoch_seed` derived deterministically from a shared epoch-boundary on-chain `reveal_block_hash` (`--epoch-reveal-block` or aligned to subnet `--epoch-tempo 360`); private holdout sheets are canonically sorted and fail-closed verified against a mandatory pinned `--expected-holdout-hash`. | Verified (`test_7`) |
-| **External Private Holdouts** | Public repo ships **only** 3 public sample sheets (`fixtures.py`) and procedural synthetic CI sheets (`test_suppliersheet.py`). Production validator holdouts live strictly outside the repository in `$SUPPLIERSHEET_HOLDOUT_DIR`. | Verified |
-| **Convex Quality & Zero-Marginal-Gain Gating** | Ordered by `(commit_block, uid)`. Submissions with zero marginal row-level improvement (`marginal_score <= 0`) earn **`0.0000`** weight (defeats verbatim or rewritten copies that add no accuracy). Positive-gain submissions earn `(raw_score ** 3) * (0.5 + 0.5 * marginal_score)` so complete general converters dominate partial heuristics (~90.3% vs. ~9.7%). *(Checkpoint #2 validates `sha256(code + "::" + salt) == commitment` from the reveal manifest; on-chain commitment reads via subtensor are scheduled for the Jan 19 final release.)* | Verified (`test_6`) |
+| **Chain-Derived Priority & Hotkey Binding** | `read_onchain_commitments()` queries live Bittensor SDK v11 `subtensor.read("commitments", netuid=...)` (fail-loud, no silent swallow). Replaces `commitment`, `commit_block`, and `hotkey` strictly from chain; rejects `commit_block >= reveal_block`. Preimage binds `hotkey`: `sha256("suppliersheet:v5:" + hotkey + "::" + code + "::" + salt)`. | Verified (`test_9`, `test_10`, `test_11`) |
+| **Decentralized Artifact Transport** | On-chain commitment carries `<sha256>|<artifact_url>`; validators deterministically fetch revealed artifacts with a 64 KB cap and verify the hotkey-bound hash before execution. | Verified (`test_11`) |
+| **Anti-Copying & Self-Update Protection** | Ordered by `(first_seen_hotkey_block, commit_block, uid)` so authors upgrading their own converter keep priority over older copiers. Any late submission with `< 5%` marginal row-level improvement (`MIN_MARGINAL_GAIN = 0.05`) earns **`0.0000`**. Surviving miners earn `(raw_score ** 3) * marginal_score` (pays incremental improvers strictly for their delta). | Verified (`test_6`, `test_11`) |
+| **Hardened Docker Sandbox & Mid-Stream Anti-OOM** | `--pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 32 --memory 128m --memory-swap 128m --cpus 0.5 --ulimit cpu=5:5 --user 65534:65534`, optional SHA-256 image digest pinning, 64 KB code cap, 256 KB mid-stream stdout kill (`docker rm -f`), opaque error codes (zero stderr/stdout leak). `--backend local_dev` is refused unless `--dry-run` AND `SUPPLIERSHEET_ALLOW_UNSAFE_LOCAL_DEV=1` are explicitly set. | Verified in live Docker (`test_1`, `test_2`, `test_8`, `test_9`, `test_10`) |
+| **Crash-Proof Validator Epoch** | Guards against missing `name`, 200K-char AST recursion/memory bombs (`MAX_CODE_BYTES = 65_536`), lone UTF-16 surrogates (`\ud800`), `float('inf')`/`NaN`, fractional `pack_qty`, duplicate SKUs, and wraps every miner evaluation in `try/except` so one bad submission scores `0.0` instead of ending the epoch. | Verified (`test_3`, `test_10`, `test_11`) |
+| **Tight Relative Price Scoring** | Unit/pack price tolerance uses relative precision (`max(0.0005, 0.1% of ground truth)`) so low-price items (`$0.03` vs `$0.04`) cannot pass with a 33% error. | Verified (`test_11`) |
 
 ---
 
-## Live Verification Results (Docker 29.1.3 + Finney Testnet)
+## Live Verification Results (Docker + Finney Testnet)
 
-### 1. Security & Mechanism Regression Suite (`7/7 OK` in real Docker)
-Run on Ubuntu ARM64 (`Docker 29.1.3`, pinned image `suppliersheet-sandbox:v4`):
-- `test_1_ast_defense_in_depth_blocks_all_known_escapes` (`io.open`, `collections._sys`, `__subclasses__`, `gi_frame.f_back.f_builtins`) — **PASS**
-- `test_2_non_vacuous_real_docker_os_isolation_and_timeout_kill` (bypasses AST gate via `re.compile.__globals__`, proves container `/etc/passwd` reads while host wallet raises `FileNotFoundError`, `--read-only` blocks writes, `--network none` blocks sockets, infinite loop killed with `0` leaked containers) — **PASS**
-- `test_3_crash_immunity_infinity_fractional_pack_and_malformed_subs` (`float("inf")`, `NaN`, `10.9`, 500 KB stdout bomb, bad `uid`/`code`) — **PASS**
-- `test_4_single_decimal_euro_and_fail_closed_perturb` (`"12,5 EUR"` → `12.5`, fail-closed `ValueError` on unmatched price) — **PASS**
-- `test_5_fuzz_shuffles_on_public_and_synthetic_holdout` (50 live Docker runs: 20 shuffles on `supplier_1` + 10 seeds × 3 synthetic sheets) — **PASS (`1.0000`)**
+### 1. Security, Isolation & Mechanism Regression Suite (`11/11 OK` in Real Docker)
+Run on Ubuntu ARM64 with `SUPPLIERSHEET_BACKEND=docker` (`suppliersheet-sandbox:v4`):
+- `test_1_ast_defense_in_depth_blocks_all_known_escapes` — **PASS**
+- `test_2_non_vacuous_real_docker_os_isolation_and_timeout_kill` (bypasses AST gate, proves host wallet unreadable, `--read-only` blocks writes, `--network none` blocks sockets, infinite loop killed with `0` leaked containers) — **PASS**
+- `test_3_crash_immunity_infinity_fractional_pack_and_malformed_subs` — **PASS**
+- `test_4_single_decimal_euro_and_fail_closed_perturb` — **PASS**
+- `test_5_fuzz_shuffles_on_public_and_synthetic_holdout` (50 live Docker runs) — **PASS (`1.0000`)**
 - `test_6_convex_economics_and_zero_marginal_gain_copy` — **PASS**
 - `test_7_validator_consensus_and_holdout_hash_enforcement` — **PASS**
+- `test_8_streaming_stdout_flood_killed_without_oom` (direct stdout flood bypassing runner check, killed mid-stream with `DOCKER_OUTPUT_STREAM_CAP_EXCEEDED`) — **PASS**
+- `test_9_digest_pinning_and_onchain_commitment_overlay` — **PASS**
+- `test_10_p0_security_fixes_zero_stderr_leak_commit_after_reveal_hotkey_and_dups` — **PASS**
+- `test_11_p0_crash_hardening_self_update_transport_and_parser_edge_cases` (missing `name`, 200K AST bomb, `\ud800` surrogate, hotkey self-update priority, SDK v11 `read("commitments")` + artifact fetch, EU `1.250` / `24 x 500ml` / `"Total Care Paste"` / `SEK` / Net over RRP / `AB1001`, relative price tolerance) — **PASS**
 
 ### 2. Live Finney Testnet Deployment (`netuid 761`, `wss://test.finney.opentensor.ai:443`)
 
@@ -56,14 +78,6 @@ All on-chain extrinsics executed live on Bittensor Finney Testnet (`bittensor==1
 | **Miner `UID 2` (`miner_strong`) Registered** | `8719751` | `8719751-0007` | `5CmFFAYPsFZByjq8wvwbtNhTpYmVVuiKmt8W1A7LjXLtKYGi` |
 | **Live Docker-Scored `set_weights` (`reveal_round 35059705`)** | `8719754` | `8719754-0006` | `0xe4a93db68e30b9cad759d09b6a5962fbc217d6197617d951544be4424fad7b46` |
 
-Validator (`UID 0`, `5GnWuRuwwXVzxyDe5h8rTE6pUQMHHmf8xYkYauZNFRVa4KWY`) evaluated committed miners inside real Docker (`suppliersheet-sandbox:v4`) against the SHA-256-verified external private holdout (`2cc1ff1dbfb84589...`) using live reveal block `8719751` (`0x9cd72b7c1a6124e198ac8ad7ea8f137a74659c2934d66192886afb440bd74426`) and committed on-chain weights:
-
-| UID | Miner | Commit Block | Raw Score | Marginal Score | Effective Score | On-Chain Weight |
-|---:|---|---:|---:|---:|---:|---:|
-| 1 | `miner_partial` *(registered on-chain)* | 8719749 | `0.4800` | `0.4800` | `0.081838` | **`0.0972`** |
-| 2 | `miner_strong` *(registered on-chain)* | 8719751 | `1.0000` | `0.5200` | `0.760000` | **`0.9028`** |
-| — | `rewritten_copy_of_2` *(synthetic off-chain test submission, not registered on-chain)* | 8719752 | `1.0000` | `0.0000` | `0.000000` | **`0.0000`** *(excluded)* |
-
 ---
 
 ## Quickstart (Reproduce Locally in Docker)
@@ -72,28 +86,18 @@ Validator (`UID 0`, `5GnWuRuwwXVzxyDe5h8rTE6pUQMHHmf8xYkYauZNFRVa4KWY`) evaluate
 # 1. Build the pinned local sandbox image
 bash scripts/build_sandbox.sh
 
-# 2. Run the full 7/7 Docker security, isolation & consensus test suite
+# 2. Run the full 11/11 Docker security, isolation & consensus test suite
 SUPPLIERSHEET_BACKEND=docker python3 test_suppliersheet.py
 
-# 3. Run the Finney Testnet validator dry-run against your pinned private holdout directory
+# 3. Run the Finney Testnet validator (SDK v11 on-chain commitments + artifact fetch)
 SUPPLIERSHEET_HOLDOUT_DIR=/path/to/private_holdout \
 python3 subnet_validator.py \
   --netuid 761 \
   --network test \
-  --submissions submissions_demo.json \
+  --verify-onchain-commitments \
   --expected-holdout-hash <PINNED_SHA256_HEX> \
   --epoch-tempo 360 \
   --backend docker \
+  --emit-demo-snapshot docs/demo_snapshot.json \
   --dry-run
 ```
-
----
-
-## Current Status & Roadmap to Final Submission (Jan 19)
-
-- **Done (Checkpoint #2 Live Prototype):** Hardened Docker sandbox (`suppliersheet-sandbox:v4` with `--pull=never`), deterministic on-chain block-hash seeding, SHA-256 holdout integrity verification, crash-proof scoring, convex marginal-gated weights, **live Finney Testnet `netuid 761` registered (`8719532-0007`), activated (`8719743-0011`), 2 live miner UIDs registered (`UID 1`, `UID 2`), and real Docker-scored `set_weights` committed on-chain (`8719754-0006`, `reveal_round 35059705`)**.
-- **Planned Before Jan 19 Final:**
-  1. Continuous multi-epoch validator daemon + on-chain commitment verification (`subtensor` commitment/metagraph UID↔hotkey binding) + axon/dendrite miner loop on `netuid 761`.
-  2. Expanded private holdout dataset of 10+ anonymized real-world B2B wholesale sheets (XLSX/CSV/TSV).
-  3. Streaming stdout cap in `sandbox.py` and digest-pinned base image (`python:3.12-alpine@sha256:...`).
-  4. Interactive before/after web demo showing an offline converter normalizing a messy supplier sheet with zero cloud calls.

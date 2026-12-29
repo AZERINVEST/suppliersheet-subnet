@@ -83,7 +83,7 @@ def convert(raw_text: str) -> list:
 STRONG_MINER_CODE = r'''
 import csv, io, re
 
-SKU_RE = re.compile(r"^[A-Z]{2,4}-[A-Z0-9]{3,6}$")
+SKU_RE = re.compile(r"^[A-Z]{2,5}(?:-[A-Z0-9]{2,8}|[0-9]{3,8})$")
 # Explicit SKU header tokens — never match bare "artikel" or description columns!
 HEADER_SKU_HINTS = (
     "sku", "art.nr", "art nr", "art-nr", "artikelnummer", "art#",
@@ -93,12 +93,14 @@ HEADER_SKU_HINTS = (
 HEADER_SKU_EXACT = ("code", "ref", "id")
 HEADER_DESC_EXCLUDE = ("bezeichnung", "description", "title", "name")
 HEADER_PRICE_HINTS = ("price", "preis", "dealer unit", "cost", "netto", "amount", "list rate", "rate")
+HEADER_PRICE_EXCLUDE = ("rrp", "msrp", "uvp", "srp", "recommended")
 HEADER_PACK_HINTS = ("vpe", "pack", "case qty", "packaging", "qty", "uom", "master carton", "units/box", "pack spec")
 HEADER_BASIS_HINTS = ("basis", "price basis", "pricing basis", "pricing unit")
 HEADER_CURR_HINTS = ("currency", "curr", "ccy")
+KNOWN_CURRENCIES = ("EUR", "USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "CAD", "AUD", "JPY")
 
 def _detect_delimiter(text: str) -> str:
-    counts = {d: text.count(d) for d in ("\t", ";", ",")}
+    counts = {d: text.count(d) for d in ("\t", ";", "|", ",")}
     return max(counts, key=counts.get)
 
 def _is_sku_header(cell: str) -> bool:
@@ -108,18 +110,26 @@ def _is_sku_header(cell: str) -> bool:
         return True
     return any(h in cell for h in HEADER_SKU_HINTS)
 
-def _parse_money(s: str):
+def _detect_currency_token(text: str):
+    up = text.upper()
+    if "€" in text or re.search(r"\bEUR\b", up):
+        return "EUR"
+    if "£" in text or re.search(r"\bGBP\b", up):
+        return "GBP"
+    if re.search(r"\bCHF\b", up) or "FR." in up:
+        return "CHF"
+    for code in ("SEK", "NOK", "DKK", "PLN", "CAD", "AUD", "JPY"):
+        if re.search(r"\b" + code + r"\b", up):
+            return code
+    if "$" in text or re.search(r"\bUSD\b", up):
+        return "USD"
+    return None
+
+def _parse_money(s: str, eu_thousands_dot: bool = False):
     raw = s.strip()
     if not raw or "%" in raw:
         return None
-    curr = None
-    up = raw.upper()
-    if "EUR" in up or "€" in raw:
-        curr = "EUR"
-    elif "GBP" in up or "£" in raw:
-        curr = "GBP"
-    elif "USD" in up or "$" in raw:
-        curr = "USD"
+    curr = _detect_currency_token(raw)
     cleaned = re.sub(r"[^0-9.,]", "", raw)
     if not cleaned or not any(ch.isdigit() for ch in cleaned):
         return None
@@ -134,6 +144,10 @@ def _parse_money(s: str):
             cleaned = "".join(parts[:-1]) + "." + parts[-1]
         else:
             cleaned = cleaned.replace(",", "")
+    elif "." in cleaned and eu_thousands_dot:
+        parts = cleaned.split(".")
+        if len(parts[-1]) == 3 and all(p.isdigit() for p in parts):
+            cleaned = "".join(parts)
     try:
         val = float(cleaned)
     except ValueError:
@@ -147,15 +161,25 @@ def _parse_pack_qty(s: str) -> int:
     m = re.search(r"\((\d+)\s*(?:pcs|ea|units|btls)?\)", c, re.I)
     if m:
         return int(m.group(1))
-    m = re.search(r"(?:box|case|pack|carton)\s+of\s+(\d+)", c, re.I)
+    m = re.search(r"(?:box|case|pack|carton|set|tray)\s+of\s+(\d+)", c, re.I)
     if m:
         return int(m.group(1))
-    m = re.search(r"(\d+)\s*(?:x\d|pcs|btls|units|ea|-pack|/carton|/tray|/box|/case)", c, re.I)
+    m = re.search(r"(\d+)\s*(?:x\s*\d|pcs|btls|units|ea|-pack|/carton|/tray|/box|/case|/pack)", c, re.I)
     if m:
         return int(m.group(1))
     if re.fullmatch(r"\d+", c):
         return int(c)
     return 1
+
+def _score_price_header(cell: str) -> int:
+    if "basis" in cell or not any(h in cell for h in HEADER_PRICE_HINTS):
+        return -1
+    score = 10
+    if any(k in cell for k in ("net", "netto", "dealer", "wholesale", "cost")):
+        score += 20
+    if any(ex in cell for ex in HEADER_PRICE_EXCLUDE):
+        score -= 15
+    return score
 
 def convert(raw_text: str) -> list:
     delim = _detect_delimiter(raw_text)
@@ -163,13 +187,7 @@ def convert(raw_text: str) -> list:
     if not rows:
         return []
 
-    up_all = raw_text.upper()
-    if "GBP" in up_all or "£" in raw_text:
-        global_curr = "GBP"
-    elif "EUR" in up_all or "€" in raw_text:
-        global_curr = "EUR"
-    else:
-        global_curr = "USD"
+    global_curr = _detect_currency_token(raw_text) or "USD"
     global_per_unit = bool(re.search(r"per\s+(?:each|single\s+unit|unit)", raw_text, re.I))
 
     header_idx = -1
@@ -177,6 +195,7 @@ def convert(raw_text: str) -> list:
     for idx, row in enumerate(rows):
         lowered = [c.strip().lower() for c in row]
         found = {}
+        best_price_score = -1
         for ci, cell in enumerate(lowered):
             if not cell:
                 continue
@@ -188,7 +207,9 @@ def convert(raw_text: str) -> list:
                 found["currency"] = ci
             if "pack" not in found and any(h in cell for h in HEADER_PACK_HINTS) and not any(p in cell for p in ("price", "preis", "cost", "rate")):
                 found["pack"] = ci
-            if "price" not in found and any(h in cell for h in HEADER_PRICE_HINTS) and "basis" not in cell:
+            p_score = _score_price_header(cell)
+            if p_score > best_price_score:
+                best_price_score = p_score
                 found["price"] = ci
         if "sku" in found and "price" in found:
             header_idx = idx
@@ -199,8 +220,23 @@ def convert(raw_text: str) -> list:
         return []
 
     header_price_label = rows[header_idx][col_map["price"]].strip().lower()
+    header_curr = _detect_currency_token(rows[header_idx][col_map["price"]])
     header_says_pack_price = any(k in header_price_label for k in ("vpe", "pack", "case", "box", "carton"))
     header_says_unit_price = any(k in header_price_label for k in ("unit", "each", "ea"))
+    if header_says_pack_price and header_says_unit_price:
+        # Reject genuinely ambiguous headers like "Each Case Price" unless a basis column clarifies it
+        if "basis" not in col_map:
+            return []
+
+    # Infer European thousands-dot convention from column values (e.g. comma decimals or EUR/CHF/SEK with 1.250)
+    price_col_samples = [
+        r[col_map["price"]].strip()
+        for r in rows[header_idx + 1:]
+        if len(r) > col_map["price"] and r[col_map["price"]].strip()
+    ]
+    has_comma_dec = any(re.search(r",\d{1,2}\b", s) for s in price_col_samples)
+    has_dot_dec = any(re.search(r"\.\d{1,2}(?:\D|$)", s) for s in price_col_samples)
+    eu_thousands_dot = has_comma_dec or ((header_curr or global_curr) in ("EUR", "CHF", "SEK", "NOK", "DKK") and not has_dot_dec)
 
     results = []
     seen_skus = set()
@@ -212,10 +248,10 @@ def convert(raw_text: str) -> list:
             continue
 
         row_joined = " ".join(row).upper()
-        if "DISCONTINUED" in row_joined or "TOTAL" in row_joined:
+        if "DISCONTINUED" in row_joined:
             continue
 
-        parsed_money = _parse_money(row[col_map["price"]])
+        parsed_money = _parse_money(row[col_map["price"]], eu_thousands_dot=eu_thousands_dot)
         if not parsed_money:
             continue
         raw_price, cell_curr = parsed_money
@@ -226,10 +262,10 @@ def convert(raw_text: str) -> list:
         if pack_qty <= 0:
             pack_qty = 1
 
-        curr = cell_curr
+        curr = cell_curr or header_curr
         if not curr and "currency" in col_map:
             cc = row[col_map["currency"]].strip().upper()
-            if cc in ("USD", "EUR", "GBP"):
+            if cc in KNOWN_CURRENCIES:
                 curr = cc
         if not curr:
             curr = global_curr

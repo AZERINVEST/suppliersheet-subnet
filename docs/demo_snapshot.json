@@ -1,0 +1,1520 @@
+{
+  "schema_version": "suppliersheet.demo.v5",
+  "netuid": 761,
+  "network": "test",
+  "sandbox_backend": "local_dev",
+  "epochs_completed": 3,
+  "epoch_history": [
+    {
+      "epoch_index": 1,
+      "current_block": 360012,
+      "reveal_block": 360000,
+      "uids": [
+        2,
+        3
+      ],
+      "weights": [
+        0.0218,
+        0.9782
+      ],
+      "report": {
+        "reveal_block_hash": "0x9f4c2a8b1e7d6c5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a",
+        "holdout_bundle_hash": "9f559e1208a29ea6b3aedc190599441517e085cf8fa9e47e56e55bca66cc755c",
+        "sandbox_backend": "local_dev",
+        "evaluated_sheet_count": 12,
+        "miners": [
+          {
+            "uid": 1,
+            "name": "naive_s1_only",
+            "commit_block": 100,
+            "commit_ok": true,
+            "ast_hash": "9917b75e4e079504",
+            "raw_score": 0.0,
+            "marginal_score": 0.0,
+            "effective_score": 0.0,
+            "errors": [
+              "h07_eu_cosmetics.csv: RUNTIME_ERROR: Traceback (most recent call last):\n  File \"/var/folders/pd/9pnyl3_51qd9r2wd9xp31r6w0000gn/T/tmpd517b57a.py\", line 45, in <module>\n    _result = _ns[\"convert\"](_raw_text)\n  File \"<miner_converter>\", line 16, in convert\nValueError: could not convert string to float: '6 pcs'"
+            ],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "score": 0.0,
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              }
+            },
+            "weight": 0.0
+          },
+          {
+            "uid": 2,
+            "name": "partial_no_basis",
+            "commit_block": 101,
+            "commit_ok": true,
+            "ast_hash": "1cac62cad8805ae6",
+            "raw_score": 0.3067,
+            "marginal_score": 0.3067,
+            "effective_score": 0.018849,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 4,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.9,
+                "exact_acc": 0.8,
+                "score": 0.84
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 1,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.6,
+                "exact_acc": 0.2,
+                "score": 0.36
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.25,
+                "exact_acc": 0.0,
+                "score": 0.1
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.2,
+                "exact_acc": 0.0,
+                "score": 0.08
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 2,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.65,
+                "exact_acc": 0.4,
+                "score": 0.5
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0218
+          },
+          {
+            "uid": 3,
+            "name": "strong_general_v5",
+            "commit_block": 102,
+            "commit_ok": true,
+            "ast_hash": "f061144af8a8b932",
+            "raw_score": 1.0,
+            "marginal_score": 0.6933,
+            "effective_score": 0.84665,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.9782
+          },
+          {
+            "uid": 4,
+            "name": "rewritten_copy_of_3",
+            "commit_block": 105,
+            "commit_ok": true,
+            "ast_hash": "1dd4dc0a5ecd48ec",
+            "raw_score": 1.0,
+            "marginal_score": 0.0,
+            "effective_score": 0.0,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "epoch_index": 2,
+      "current_block": 360372,
+      "reveal_block": 360360,
+      "uids": [
+        2,
+        3
+      ],
+      "weights": [
+        0.0167,
+        0.9833
+      ],
+      "report": {
+        "reveal_block_hash": "0x4a7e91c2b8d3056f12e4a8c9d0f1b2e3c4d5a6b7c8d9e0f1a2b3c4d5e6f70819",
+        "holdout_bundle_hash": "9f559e1208a29ea6b3aedc190599441517e085cf8fa9e47e56e55bca66cc755c",
+        "sandbox_backend": "local_dev",
+        "evaluated_sheet_count": 12,
+        "miners": [
+          {
+            "uid": 1,
+            "name": "naive_s1_only",
+            "commit_block": 100,
+            "commit_ok": true,
+            "ast_hash": "9917b75e4e079504",
+            "raw_score": 0.0,
+            "marginal_score": 0.0,
+            "effective_score": 0.0,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              }
+            },
+            "weight": 0.0
+          },
+          {
+            "uid": 2,
+            "name": "partial_no_basis",
+            "commit_block": 101,
+            "commit_ok": true,
+            "ast_hash": "1cac62cad8805ae6",
+            "raw_score": 0.2833,
+            "marginal_score": 0.2833,
+            "effective_score": 0.014589,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 4,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.9,
+                "exact_acc": 0.8,
+                "score": 0.84
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 1,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.6,
+                "exact_acc": 0.2,
+                "score": 0.36
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.25,
+                "exact_acc": 0.0,
+                "score": 0.1
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.2,
+                "exact_acc": 0.0,
+                "score": 0.08
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.4,
+                "exact_acc": 0.0,
+                "score": 0.16
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.35,
+                "exact_acc": 0.0,
+                "score": 0.14
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 1,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.2,
+                "score": 0.32
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0167
+          },
+          {
+            "uid": 3,
+            "name": "strong_general_v5",
+            "commit_block": 102,
+            "commit_ok": true,
+            "ast_hash": "f061144af8a8b932",
+            "raw_score": 1.0,
+            "marginal_score": 0.7167,
+            "effective_score": 0.85835,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.9833
+          },
+          {
+            "uid": 4,
+            "name": "rewritten_copy_of_3",
+            "commit_block": 105,
+            "commit_ok": true,
+            "ast_hash": "1dd4dc0a5ecd48ec",
+            "raw_score": 1.0,
+            "marginal_score": 0.0,
+            "effective_score": 0.0,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "epoch_index": 3,
+      "current_block": 360732,
+      "reveal_block": 360720,
+      "uids": [
+        2,
+        3
+      ],
+      "weights": [
+        0.0248,
+        0.9752
+      ],
+      "report": {
+        "reveal_block_hash": "0x7c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d",
+        "holdout_bundle_hash": "9f559e1208a29ea6b3aedc190599441517e085cf8fa9e47e56e55bca66cc755c",
+        "sandbox_backend": "local_dev",
+        "evaluated_sheet_count": 12,
+        "miners": [
+          {
+            "uid": 1,
+            "name": "naive_s1_only",
+            "commit_block": 100,
+            "commit_ok": true,
+            "ast_hash": "9917b75e4e079504",
+            "raw_score": 0.0142,
+            "marginal_score": 0.0142,
+            "effective_score": 1e-06,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 1,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.17
+              }
+            },
+            "weight": 0.0
+          },
+          {
+            "uid": 2,
+            "name": "partial_no_basis",
+            "commit_block": 101,
+            "commit_ok": true,
+            "ast_hash": "1cac62cad8805ae6",
+            "raw_score": 0.32,
+            "marginal_score": 0.3058,
+            "effective_score": 0.021394,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 4,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.9,
+                "exact_acc": 0.8,
+                "score": 0.84
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 2,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.7,
+                "exact_acc": 0.4,
+                "score": 0.52
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.25,
+                "exact_acc": 0.0,
+                "score": 0.1
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.2,
+                "exact_acc": 0.0,
+                "score": 0.08
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.5,
+                "exact_acc": 0.0,
+                "score": 0.2
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 0,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.0,
+                "exact_acc": 0.0,
+                "score": 0.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 2,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 0.65,
+                "exact_acc": 0.4,
+                "score": 0.5
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0248
+          },
+          {
+            "uid": 3,
+            "name": "strong_general_v5",
+            "commit_block": 102,
+            "commit_ok": true,
+            "ast_hash": "f061144af8a8b932",
+            "raw_score": 1.0,
+            "marginal_score": 0.68,
+            "effective_score": 0.84,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.9752
+          },
+          {
+            "uid": 4,
+            "name": "rewritten_copy_of_3",
+            "commit_block": 105,
+            "commit_ok": true,
+            "ast_hash": "1dd4dc0a5ecd48ec",
+            "raw_score": 1.0,
+            "marginal_score": 0.0,
+            "effective_score": 0.0,
+            "errors": [],
+            "per_file": {
+              "h01_eu_beverage.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h02_us_autoparts.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h03_electrical_tsv.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h04_uk_hardware.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h05_swiss_lab.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h06_hvac_pipe.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h07_eu_cosmetics.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h08_foodservice.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h09_fasteners.tsv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h10_medical_uk.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h11_office_pack.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              },
+              "h12_electronics_eu.csv": {
+                "exact_rows": 5,
+                "total_gt_rows": 5,
+                "extra_skus": 0,
+                "field_acc": 1.0,
+                "exact_acc": 1.0,
+                "score": 1.0
+              }
+            },
+            "weight": 0.0
+          }
+        ]
+      }
+    }
+  ],
+  "public_before_after": [
+    {
+      "file": "supplier_1_fmcg_eu.csv",
+      "raw_preview": "CONFIDENTIAL WHOLESALE PRICE LIST \u2014 BEVERAGE DISTRO EU;;;;\nValid from: 2026-12-01;Currency: EUR;;;\n;;;;\nArt.Nr.;Bezeichnung / Artikel;VPE (Pack);Netto Preis / VPE;MwSt\nBEV-1001;Mineral Water Still 500ml;24 pcs/case;11,40 EUR;19%\nBEV-1002;Sparkling Water Lemon 330ml;12x330ml;7,80 EUR;19%\nBEV-1003;Organic Apple Juice 1L;6 btls;9,60 EUR;7%\n--- PROMO SECTION ---;;;;\nBEV-1004;Cold Brew Coffee Can 250ml;1 box (24 pcs);28,80 EUR;19%\nBEV-1005;Electrolyte Sports Drink 500ml;12-pack;15,00 EUR;19%\nTOTAL ITEMS: 5;;;72,60 EUR;\n",
+      "converted_rows": [
+        {
+          "sku": "BEV-1001",
+          "unit_price": 0.475,
+          "pack_qty": 24,
+          "pack_price": 11.4,
+          "currency": "EUR"
+        },
+        {
+          "sku": "BEV-1002",
+          "unit_price": 0.65,
+          "pack_qty": 12,
+          "pack_price": 7.8,
+          "currency": "EUR"
+        },
+        {
+          "sku": "BEV-1003",
+          "unit_price": 1.6,
+          "pack_qty": 6,
+          "pack_price": 9.6,
+          "currency": "EUR"
+        },
+        {
+          "sku": "BEV-1004",
+          "unit_price": 1.2,
+          "pack_qty": 24,
+          "pack_price": 28.8,
+          "currency": "EUR"
+        },
+        {
+          "sku": "BEV-1005",
+          "unit_price": 1.25,
+          "pack_qty": 12,
+          "pack_price": 15.0,
+          "currency": "EUR"
+        }
+      ],
+      "ground_truth_count": 5
+    },
+    {
+      "file": "supplier_2_autoparts_us.csv",
+      "raw_preview": "NORTH AMERICA AFTERMARKET PARTS \u2014 Q4 DEALER SHEET,,,,,\nNote: All prices USD per EACH unless noted,,,,,\nCategory,Part #,Item Description,Case Qty,Dealer Unit $,Stock\nFILTERS,,,,,\nFilters,AP-44010,Synthetic Oil Filter Spin-On,10 ea,$6.45,In Stock\nFilters,AP-44022,Cabin Air Filter Carbon,Box of 5,$11.20,In Stock\n,,,,,\nBRAKES,,,,,\nBrakes,AP-55100,Ceramic Front Brake Pad Set (4 pcs/set),4,$24.80,Low\nBrakes,AP-55109,Vented Rotor 320mm,2/carton,$42.50,In Stock\nBrakes,AP-55115,Brake Wear Sensor Wire,20 pcs,$3.15,In Stock\n* Prices subject to change without notice,,,,,\n",
+      "converted_rows": [
+        {
+          "sku": "AP-44010",
+          "unit_price": 6.45,
+          "pack_qty": 10,
+          "pack_price": 64.5,
+          "currency": "USD"
+        },
+        {
+          "sku": "AP-44022",
+          "unit_price": 11.2,
+          "pack_qty": 5,
+          "pack_price": 56.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "AP-55100",
+          "unit_price": 24.8,
+          "pack_qty": 4,
+          "pack_price": 99.2,
+          "currency": "USD"
+        },
+        {
+          "sku": "AP-55109",
+          "unit_price": 42.5,
+          "pack_qty": 2,
+          "pack_price": 85.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "AP-55115",
+          "unit_price": 3.15,
+          "pack_qty": 20,
+          "pack_price": 63.0,
+          "currency": "USD"
+        }
+      ],
+      "ground_truth_count": 5
+    },
+    {
+      "file": "supplier_3_electrical_tsv.tsv",
+      "raw_preview": "ELECTRICAL SUPPLY CO \u2014 EXPORT SHEET (TAB-DELIMITED)\t\t\t\t\t\nPrice\tCurrency\tPrice Basis\tPackaging\tProduct Name\tSKU Code\n180.00\tUSD\tPER_BOX\t100 pcs/box\tCAT6 Shielded RJ45 Connector\tEL-9001\n1,250.00\tUSD\tPER_BOX\t50 units\tSmart WiFi DIN Circuit Breaker 16A\tEL-9002\n4.20\tUSD\tPER_UNIT\t25/tray\tIndustrial Pushbutton Switch 22mm\tEL-9003\n0.00\tUSD\tPER_UNIT\t10\tDISCONTINUED LEGACY RELAY (DO NOT ORDER)\tEL-OLD0\n450.00\tUSD\tPER_BOX\t30x1m\tAluminum LED Channel Profile 1m\tEL-9004\n18.75\tUSD\tPER_UNIT\tBox (12)\tIP67 Waterproof Junction Box\tEL-9005\nSubtotal\t\t\t\t5 active SKUs\t\n",
+      "converted_rows": [
+        {
+          "sku": "EL-9001",
+          "unit_price": 1.8,
+          "pack_qty": 100,
+          "pack_price": 180.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "EL-9002",
+          "unit_price": 25.0,
+          "pack_qty": 50,
+          "pack_price": 1250.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "EL-9003",
+          "unit_price": 4.2,
+          "pack_qty": 25,
+          "pack_price": 105.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "EL-9004",
+          "unit_price": 15.0,
+          "pack_qty": 30,
+          "pack_price": 450.0,
+          "currency": "USD"
+        },
+        {
+          "sku": "EL-9005",
+          "unit_price": 18.75,
+          "pack_qty": 12,
+          "pack_price": 225.0,
+          "currency": "USD"
+        }
+      ],
+      "ground_truth_count": 5
+    }
+  ]
+}

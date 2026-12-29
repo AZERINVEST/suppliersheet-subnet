@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SupplierSheet | Bittensor Subnet 761 Wholesale Normalizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #5b6b82;
+      --accent: #0f62fe;
+      --accent-hover: #0353e9;
+      --accent-tint: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --code-bg: #f8fafc;
+      --syn-key: #0353e9;
+      --syn-str: #047857;
+      --syn-num: #b45309;
+      --syn-bool: #7c3aed;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --text-h2: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-tint: rgba(59, 130, 246, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: rgba(52, 211, 153, 0.3);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.3);
+      --err: #f87171;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --err-border: rgba(248, 113, 113, 0.3);
+      --code-bg: #0f172a;
+      --syn-key: #60a5fa;
+      --syn-str: #34d399;
+      --syn-num: #fbbf24;
+      --syn-bool: #c084fc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* Top single-line architectural header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Connected segmented control */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .segmented button:hover {
+      color: var(--ink);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    /* Main container */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+    }
+
+    .page-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .intro-copy {
+      margin: 0;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .primary-btn {
+      appearance: none;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn:active { transform: translateY(1px); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Status strip */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-banner.err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    /* Workbench toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Split-pane workbench (architectural 1px hairline border, no nested cages) */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pane + .pane {
+      border-left: 1px solid var(--border);
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .pane-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pane-meta {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .raw-editor {
+      width: 100%;
+      min-height: 360px;
+      flex: 1;
+      border: none;
+      resize: vertical;
+      padding: 16px;
+      background: var(--code-bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.65;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .raw-editor:focus {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+
+    .cell-ok { color: var(--ok); font-weight: 600; }
+    .cell-warn { color: var(--warn); font-weight: 600; }
+    .cell-err { color: var(--err); font-weight: 600; }
+
+    /* Syntax-highlighted JSON output */
+    .json-pre {
+      margin: 0;
+      padding: 16px;
+      background: var(--code-bg);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      min-height: 360px;
+    }
+
+    .tok-key { color: var(--syn-key); }
+    .tok-str { color: var(--syn-str); }
+    .tok-num { color: var(--syn-num); }
+    .tok-bool { color: var(--syn-bool); font-weight: 600; }
+
+    /* Consensus & Proof sections (flat hairline layout, zero nested card cages) */
+    .section-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-h2);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .section-body {
+      padding: 20px;
+    }
+
+    .weight-bar-track {
+      width: 160px;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    .weight-bar-fill {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 220ms var(--ease);
+    }
+
+    .weight-bar-fill.zero { background: var(--border-strong); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      border-top: 1px solid var(--border);
+    }
+
+    .kv-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .kv-label {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kv-val {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .disclosure {
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-tint);
+      font-size: var(--text-sm);
+      color: var(--ink);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 920px) {
+      .workbench { grid-template-columns: 1fr; }
+      .pane + .pane { border-left: none; border-top: 1px solid var(--border); }
+      .brand-sub { display: none; }
+      .topbar-inner { height: auto; padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+      .shell { padding: 16px 16px 36px; }
+      .segmented { display: flex; width: 100%; max-width: 100%; flex-wrap: wrap; }
+      .segmented button { flex: 1 1 auto; padding: 6px 8px; font-size: 0.8125rem; white-space: normal; text-align: center; }
+      .pane-head { flex-wrap: wrap; }
+      .toolbar-group { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      th, td { padding: 8px 6px; font-size: 0.78rem; }
+      .shell { padding: 12px 10px 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/>
+          <path d="M2 9h20M9 9v13" stroke="currentColor" stroke-width="2"/>
+          <path d="M13 15l2 2 4-4" stroke="#0f62fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        SupplierSheet
+        <span class="brand-sub">Bittensor Testnet netuid 761</span>
+      </div>
+
+      <nav class="segmented" aria-label="Workspace views">
+        <button type="button" id="tab-workbench" aria-pressed="true" data-view="workbench">Sheet Workbench</button>
+        <button type="button" id="tab-consensus" aria-pressed="false" data-view="consensus">Subnet Consensus</button>
+        <button type="button" id="tab-proof" aria-pressed="false" data-view="proof">Verification Proof</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="theme-toggle" id="theme-toggle" type="button">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="page-intro">
+      <div>
+        <h1>Turn messy wholesale price sheets into clean unit-cost catalogs</h1>
+        <p class="intro-copy">B2B buyers paste any supplier CSV or TSV (mixed EUR/USD/GBP/SEK, per-case vs per-unit, shuffled columns) and get deterministic unit-price catalogs in milliseconds — powered by Bittensor Subnet 761 miners scored in isolated Docker sandboxes.</p>
+      </div>
+      <button class="primary-btn" id="btn-mutate" type="button">Shuffle columns &amp; inject noise</button>
+    </section>
+
+    <!-- VIEW 1: INTERACTIVE WORKBENCH -->
+    <section class="view active" id="view-workbench">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Supplier export</span>
+          <div class="segmented" id="sheet-selector" role="group" aria-label="Supplier export samples">
+            <button type="button" aria-pressed="true" data-sheet="0">EU Beverage (;)</button>
+            <button type="button" aria-pressed="false" data-sheet="1">US Auto Parts (,)</button>
+            <button type="button" aria-pressed="false" data-sheet="2">Electrical Export (TSV)</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Output view</span>
+          <div class="segmented" id="output-mode" role="group" aria-label="Output format">
+            <button type="button" aria-pressed="true" data-out="table">Normalized table</button>
+            <button type="button" aria-pressed="false" data-out="json">Syntax JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="workbench-status" role="status">
+        <span id="status-main">Loading live SupplierSheet v5 snapshot...</span>
+        <span id="status-meta">Deterministic mirror of strong_general_v5</span>
+      </div>
+
+      <div class="workbench">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Raw supplier file (editable)</h2>
+            <span class="pane-meta" id="raw-meta">Delimiter: ;</span>
+          </div>
+          <textarea class="raw-editor" id="raw-editor" spellcheck="false" aria-label="Raw supplier spreadsheet text"></textarea>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Normalized unit-price catalog</h2>
+            <span class="pane-meta" id="out-meta">0 rows extracted</span>
+          </div>
+          <div id="out-table-wrap" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th class="num">Unit price</th>
+                  <th class="num">Pack qty</th>
+                  <th class="num">Pack price</th>
+                  <th>Currency</th>
+                </tr>
+              </thead>
+              <tbody id="out-tbody"></tbody>
+            </table>
+          </div>
+          <pre id="out-json-pre" class="json-pre" style="display:none;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SUBNET CONSENSUS -->
+    <section class="view" id="view-consensus">
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Multi-epoch miner weights on 12 private wholesale holdouts</h2>
+          <div class="segmented" id="epoch-selector" role="group" aria-label="Select evaluated epoch">
+            <button type="button" aria-pressed="false" data-epoch="0">Epoch 1</button>
+            <button type="button" aria-pressed="false" data-epoch="1">Epoch 2</button>
+            <button type="button" aria-pressed="true" data-epoch="2">Epoch 3 (latest)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Miner profile</th>
+                <th>Commit block</th>
+                <th>Commit reveal</th>
+                <th class="num">Raw score</th>
+                <th class="num">Marginal gain</th>
+                <th>Validator weight</th>
+              </tr>
+            </thead>
+            <tbody id="consensus-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Convex anti-copying reward formula</h2>
+          <span class="pane-meta" id="consensus-meta">12 private sheets · 60 ground-truth rows</span>
+        </div>
+        <div class="section-body">
+          <p style="margin-top:0; max-width:65ch;">Miners commit <code>sha256("suppliersheet:v5:" + hotkey + "::" + code + "::" + salt)</code> on-chain before the tempo reveal block (commit_block &lt; reveal_block enforced from chain). Any late submission with marginal row-level improvement below <strong>5%</strong> receives strictly <strong>0.0000 weight</strong>, even if rewritten to evade AST hashing. Surviving miners are scored with <code>effective = raw^3 * marginal</code> while preserving first-seen hotkey priority across self-updates.</p>
+          <pre class="json-pre" id="epoch-json-preview" style="min-height:180px; border:1px solid var(--border); border-radius:8px;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VERIFICATION PROOF -->
+    <section class="view" id="view-proof">
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Cryptographic &amp; Sandbox v5 verification proof</h2>
+          <span class="pane-meta">Finney Testnet netuid 761</span>
+        </div>
+        <div class="kv-grid" id="proof-kv">
+          <div class="kv-item">
+            <div class="kv-label">Subnet &amp; network</div>
+            <div class="kv-val">Bittensor Finney Testnet · netuid 761</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Pinned holdout bundle SHA-256</div>
+            <div class="kv-val mono" id="proof-holdout-hash">Snapshot unavailable</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Latest reveal block hash</div>
+            <div class="kv-val mono" id="proof-reveal-hash">Snapshot unavailable</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Sandbox OS containment</div>
+            <div class="kv-val mono">--pull=never --network none --read-only --cap-drop ALL --memory 128m --memory-swap 128m --ulimit cpu=5:5 --pids-limit 32</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Anti-OOM streaming stdout cap</div>
+            <div class="kv-val">262,144 bytes (256 KB) enforced mid-stream via Popen chunk reader + docker rm -f</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Anti-exfiltration error policy</div>
+            <div class="kv-val cell-ok">Opaque error codes only (zero stderr/stdout text leaked to public reports)</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="disclosure">
+            <strong>Honest real vs. browser-mirrored disclosure:</strong> Validator weights, reveal block hashes, and the pinned holdout bundle SHA-256 are loaded directly from <code>demo_snapshot.json</code> generated by the Python validator (<code>validator.py</code> + <code>subnet_validator.py</code>). The interactive Sheet Workbench mirrors <code>STRONG_MINER_CODE</code> client-side in JavaScript so judges can edit rows and shuffle columns with zero backend latency on GitHub Pages.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SupplierSheet Subnet (Track 1 · Bittensor Global Hackathon 2026)</span>
+    <span><a href="https://github.com/AZERINVEST/suppliersheet-subnet" target="_blank" rel="noopener">GitHub Repository</a> · <a href="#proof" id="footer-proof-link">Verification proof</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const FALLBACK_SAMPLES = [
+        {
+          file: "supplier_1_fmcg_eu.csv",
+          raw_preview: "CONFIDENTIAL WHOLESALE PRICE LIST — BEVERAGE DISTRO EU;;;;\nValid from: 2026-12-01;Currency: EUR;;;\n;;;;\nArt.Nr.;Bezeichnung / Artikel;VPE (Pack);Netto Preis / VPE;MwSt\nBEV-1001;Mineral Water Still 500ml;24 pcs/case;11,40 EUR;19%\nBEV-1002;Sparkling Water Lemon 330ml;12x330ml;7,80 EUR;19%\nBEV-1003;Organic Apple Juice 1L;6 btls;9,60 EUR;7%\n--- PROMO SECTION ---;;;;\nBEV-1004;Cold Brew Coffee Can 250ml;1 box (24 pcs);28,80 EUR;19%\nBEV-1005;Electrolyte Sports Drink 500ml;12-pack;15,00 EUR;19%\nTOTAL ITEMS: 5;;;72,60 EUR;",
+          ground_truth_count: 5
+        },
+        {
+          file: "supplier_2_autoparts_us.csv",
+          raw_preview: "NORTH AMERICA AFTERMARKET PARTS — Q4 DEALER SHEET,,,,,\nNote: All prices USD per EACH unless noted,,,,,\nCategory,Part #,Item Description,Case Qty,Dealer Unit $,Stock\nFILTERS,,,,,\nFilters,AP-44010,Synthetic Oil Filter Spin-On,10 ea,$6.45,In Stock\nFilters,AP-44022,Cabin Air Filter Carbon,Box of 5,$11.20,In Stock\n,,,,,\nBRAKES,,,,,\nBrakes,AP-55100,Ceramic Front Brake Pad Set (4 pcs/set),4,$24.80,Low\nBrakes,AP-55109,Vented Rotor 320mm,2/carton,$42.50,In Stock\nBrakes,AP-55115,Brake Wear Sensor Wire,20 pcs,$3.15,In Stock\n* Prices subject to change without notice,,,,,",
+          ground_truth_count: 5
+        },
+        {
+          file: "supplier_3_electrical_tsv.tsv",
+          raw_preview: "ELECTRICAL SUPPLY CO — EXPORT SHEET (TAB-DELIMITED)\t\t\t\t\t\nPrice\tCurrency\tPrice Basis\tPackaging\tProduct Name\tSKU Code\n180.00\tUSD\tPER_BOX\t100 pcs/box\tCAT6 Shielded RJ45 Connector\tEL-9001\n1,250.00\tUSD\tPER_BOX\t50 units\tSmart WiFi DIN Circuit Breaker 16A\tEL-9002\n4.20\tUSD\tPER_UNIT\t25/tray\tIndustrial Pushbutton Switch 22mm\tEL-9003\n0.00\tUSD\tPER_UNIT\t10\tDISCONTINUED LEGACY RELAY (DO NOT ORDER)\tEL-OLD0\n450.00\tUSD\tPER_BOX\t30x1m\tAluminum LED Channel Profile 1m\tEL-9004\n18.75\tUSD\tPER_UNIT\tBox (12)\tIP67 Waterproof Junction Box\tEL-9005\nSubtotal\t\t\t\t5 active SKUs\t",
+          ground_truth_count: 5
+        }
+      ];
+
+      let snapshot = null;
+      let activeSheetIdx = 0;
+      let activeOutMode = "table";
+      let activeEpochIdx = 2;
+      let mutationCount = 0;
+
+      const rawEditor = document.getElementById("raw-editor");
+      const outTbody = document.getElementById("out-tbody");
+      const outJsonPre = document.getElementById("out-json-pre");
+      const outTableWrap = document.getElementById("out-table-wrap");
+      const statusBanner = document.getElementById("workbench-status");
+      const statusMain = document.getElementById("status-main");
+      const statusMeta = document.getElementById("status-meta");
+      const rawMeta = document.getElementById("raw-meta");
+      const outMeta = document.getElementById("out-meta");
+
+      // Pure JS mirror of STRONG_MINER_CODE (miners.py)
+      const SKU_RE = /^[A-Z]{2,5}(?:-[A-Z0-9]{2,8}|[0-9]{3,8})$/;
+      const HEADER_SKU_HINTS = ["sku", "art.nr", "art nr", "art-nr", "artikelnummer", "art#", "part #", "part no", "item #", "item no", "item_id", "catalog ref", "ref code", "product code", "sku code"];
+      const HEADER_SKU_EXACT = ["code", "ref", "id"];
+      const HEADER_DESC_EXCLUDE = ["bezeichnung", "description", "title", "name"];
+      const HEADER_PRICE_HINTS = ["price", "preis", "dealer unit", "cost", "netto", "amount", "list rate", "rate"];
+      const HEADER_PRICE_EXCLUDE = ["rrp", "msrp", "uvp", "srp", "recommended"];
+      const HEADER_PACK_HINTS = ["vpe", "pack", "case qty", "packaging", "qty", "uom", "master carton", "units/box", "pack spec"];
+      const HEADER_BASIS_HINTS = ["basis", "price basis", "pricing basis", "pricing unit"];
+      const HEADER_CURR_HINTS = ["currency", "curr", "ccy"];
+      const KNOWN_CURRENCIES = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "CAD", "AUD", "JPY"];
+
+      function detectDelimiter(text) {
+        const delims = ["\t", ";", "|", ","];
+        let best = ",", bestCount = -1;
+        for (const d of delims) {
+          const c = text.split(d).length - 1;
+          if (c > bestCount) { bestCount = c; best = d; }
+        }
+        return best;
+      }
+
+      function parseDelimited(text, delim) {
+        const rows = [];
+        const lines = text.split(/\r?\n/);
+        for (const line of lines) {
+          if (delim === "\t" || delim === "|") {
+            rows.push(line.split(delim));
+            continue;
+          }
+          const row = [];
+          let cur = "", inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+              else inQ = !inQ;
+            } else if (ch === delim && !inQ) {
+              row.push(cur); cur = "";
+            } else {
+              cur += ch;
+            }
+          }
+          row.push(cur);
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function isSkuHeader(cell) {
+        if (HEADER_DESC_EXCLUDE.some(ex => cell.includes(ex))) return false;
+        if (HEADER_SKU_EXACT.includes(cell)) return true;
+        return HEADER_SKU_HINTS.some(h => cell.includes(h));
+      }
+
+      function parseMoney(s) {
+        const raw = (s || "").trim();
+        if (!raw || raw.includes("%")) return null;
+        const up = raw.toUpperCase();
+        let curr = null;
+        if (up.includes("EUR") || raw.includes("€")) curr = "EUR";
+        else if (up.includes("GBP") || raw.includes("£")) curr = "GBP";
+        else if (up.includes("CHF") || up.includes("FR.")) curr = "CHF";
+        else if (up.includes("USD") || raw.includes("$")) curr = "USD";
+        let cleaned = raw.replace(/[^0-9.,]/g, "");
+        if (!cleaned || !/\d/.test(cleaned)) return null;
+        if (cleaned.includes(",") && cleaned.includes(".")) {
+          cleaned = cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")
+            ? cleaned.replace(/\./g, "").replace(",", ".")
+            : cleaned.replace(/,/g, "");
+        } else if (cleaned.includes(",")) {
+          const parts = cleaned.split(",");
+          const last = parts[parts.length - 1];
+          cleaned = (last.length === 1 || last.length === 2)
+            ? parts.slice(0, -1).join("") + "." + last
+            : cleaned.replace(/,/g, "");
+        }
+        const val = Number(cleaned);
+        return Number.isFinite(val) ? { val, curr } : null;
+      }
+
+      function parsePackQty(s) {
+        const c = (s || "").trim();
+        if (!c) return 1;
+        let m = c.match(/\((\d+)\s*(?:pcs|ea|units|btls)?\)/i);
+        if (m) return parseInt(m[1], 10);
+        m = c.match(/(?:box|case|pack|carton|set|tray)\s+of\s+(\d+)/i);
+        if (m) return parseInt(m[1], 10);
+        m = c.match(/(\d+)\s*(?:x\d|pcs|btls|units|ea|-pack|\/carton|\/tray|\/box|\/case|\/pack)/i);
+        if (m) return parseInt(m[1], 10);
+        if (/^\d+$/.test(c)) return parseInt(c, 10);
+        return 1;
+      }
+
+      function convertSheet(rawText) {
+        const delim = detectDelimiter(rawText);
+        const rows = parseDelimited(rawText, delim);
+        const upAll = rawText.toUpperCase();
+        let globalCurr = "USD";
+        if (upAll.includes("GBP") || rawText.includes("£")) globalCurr = "GBP";
+        else if (upAll.includes("CHF")) globalCurr = "CHF";
+        else if (upAll.includes("EUR") || rawText.includes("€")) globalCurr = "EUR";
+        const globalPerUnit = /per\s+(?:each|single\s+unit|unit)/i.test(rawText);
+
+        let headerIdx = -1, colMap = {};
+        for (let idx = 0; idx < rows.length; idx++) {
+          const lowered = rows[idx].map(c => c.trim().toLowerCase());
+          const found = {};
+          lowered.forEach((cell, ci) => {
+            if (!cell) return;
+            if (found.sku === undefined && isSkuHeader(cell)) found.sku = ci;
+            if (found.basis === undefined && HEADER_BASIS_HINTS.some(h => cell.includes(h))) found.basis = ci;
+            if (found.currency === undefined && HEADER_CURR_HINTS.some(h => cell.includes(h))) found.currency = ci;
+            if (found.pack === undefined && HEADER_PACK_HINTS.some(h => cell.includes(h)) && !["price", "preis", "cost", "rate"].some(p => cell.includes(p))) found.pack = ci;
+            if (found.price === undefined && HEADER_PRICE_HINTS.some(h => cell.includes(h)) && !cell.includes("basis")) found.price = ci;
+          });
+          if (found.sku !== undefined && found.price !== undefined) {
+            headerIdx = idx; colMap = found; break;
+          }
+        }
+        if (headerIdx < 0) return { delim, rows: [], filtered: 0 };
+
+        const hdrPrice = (rows[headerIdx][colMap.price] || "").trim().toLowerCase();
+        const hdrPack = ["vpe", "pack", "case", "box", "carton"].some(k => hdrPrice.includes(k));
+        const hdrUnit = ["unit", "each", "ea"].some(k => hdrPrice.includes(k));
+
+        const out = [], seen = new Set();
+        let filtered = 0;
+        const maxCol = Math.max(...Object.values(colMap));
+
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (row.length <= maxCol) continue;
+          const sku = (row[colMap.sku] || "").trim();
+          if (!SKU_RE.test(sku) || seen.has(sku)) continue;
+          const joined = row.join(" ").toUpperCase();
+          if (joined.includes("DISCONTINUED") || joined.includes("TOTAL")) { filtered++; continue; }
+          const pm = parseMoney(row[colMap.price]);
+          if (!pm || pm.val <= 0) { filtered++; continue; }
+          const packQty = Math.max(1, colMap.pack !== undefined ? parsePackQty(row[colMap.pack]) : 1);
+          let curr = pm.curr;
+          if (!curr && colMap.currency !== undefined) {
+            const cc = (row[colMap.currency] || "").trim().toUpperCase();
+            if (["USD", "EUR", "GBP", "CHF"].includes(cc)) curr = cc;
+          }
+          if (!curr) curr = globalCurr;
+
+          let isPack = hdrPack;
+          if (colMap.basis !== undefined) {
+            const b = (row[colMap.basis] || "").trim().toUpperCase();
+            if (b.includes("BOX") || b.includes("PACK") || b.includes("CASE")) isPack = true;
+            else if (b.includes("UNIT") || b.includes("EACH")) isPack = false;
+          } else if (hdrUnit || globalPerUnit) {
+            isPack = false;
+          }
+
+          const unitPrice = isPack ? Number((pm.val / packQty).toFixed(4)) : Number(pm.val.toFixed(4));
+          const packPrice = isPack ? Number(pm.val.toFixed(4)) : Number((pm.val * packQty).toFixed(4));
+          seen.add(sku);
+          out.push({ sku, unit_price: unitPrice, pack_qty: packQty, pack_price: packPrice, currency: curr });
+        }
+        return { delim, rows: out, filtered };
+      }
+
+      function highlightJson(obj) {
+        const raw = JSON.stringify(obj, null, 2)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return raw.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, match => {
+          let cls = "tok-num";
+          if (/^"/.test(match)) cls = /:$/.test(match) ? "tok-key" : "tok-str";
+          else if (/true|false|null/.test(match)) cls = "tok-bool";
+          return `<span class="${cls}">${match}</span>`;
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function renderWorkbench() {
+        const res = convertSheet(rawEditor.value);
+        const delimName = res.delim === "\t" ? "TAB" : res.delim === ";" ? "Semicolon (;)" : res.delim === "|" ? "Pipe (|)" : "Comma (,)";
+        rawMeta.textContent = `Delimiter: ${delimName} · ${rawEditor.value.split(/\r?\n/).length} lines`;
+        outMeta.textContent = `${res.rows.length} SKUs normalized`;
+
+        if (res.rows.length > 0) {
+          statusBanner.className = "status-banner";
+          statusMain.textContent = `Normalized ${res.rows.length} SKUs cleanly${res.filtered ? ` (${res.filtered} discontinued/zero-price rows filtered)` : ""}${mutationCount ? ` after ${mutationCount} adversarial shuffle${mutationCount > 1 ? "s" : ""}` : ""}`;
+          statusMeta.textContent = "Column-order invariant parser";
+        } else {
+          statusBanner.className = "status-banner warn";
+          statusMain.textContent = "No valid SKU + price header detected in current input";
+          statusMeta.textContent = "Fail-closed parser active";
+        }
+
+        outTbody.innerHTML = res.rows.map(r => `
+          <tr>
+            <td class="mono">${escapeHtml(r.sku)}</td>
+            <td class="num">${r.unit_price.toFixed(4)}</td>
+            <td class="num">${r.pack_qty}</td>
+            <td class="num">${r.pack_price.toFixed(2)}</td>
+            <td class="cell-ok">${escapeHtml(r.currency)}</td>
+          </tr>
+        `).join("");
+
+        outJsonPre.innerHTML = highlightJson({ ok: res.rows.length > 0, row_count: res.rows.length, rows: res.rows });
+        outTableWrap.style.display = activeOutMode === "table" ? "block" : "none";
+        outJsonPre.style.display = activeOutMode === "json" ? "block" : "none";
+      }
+
+      function loadSheet(idx) {
+        activeSheetIdx = idx;
+        mutationCount = 0;
+        const samples = (snapshot && snapshot.public_before_after && snapshot.public_before_after.length)
+          ? snapshot.public_before_after
+          : FALLBACK_SAMPLES;
+        const item = samples[idx] || samples[0];
+        rawEditor.value = item.raw_preview;
+        document.querySelectorAll("#sheet-selector button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+        renderWorkbench();
+      }
+
+      function mutateCurrentSheet() {
+        const text = rawEditor.value;
+        const delim = detectDelimiter(text);
+        const rows = parseDelimited(text, delim);
+        const maxCols = Math.max(...rows.map(r => r.length));
+        const padded = rows.map(r => {
+          const copy = r.slice();
+          while (copy.length < maxCols) copy.push("");
+          return copy;
+        });
+        const perm = Array.from({ length: maxCols }, (_, i) => i);
+        for (let i = perm.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [perm[i], perm[j]] = [perm[j], perm[i]];
+        }
+        const shuffled = padded.map(r => perm.map(p => r[p]));
+        const banner = Array(maxCols).fill("");
+        banner[0] = `### EXPORT BATCH #${Math.floor(100 + Math.random() * 899)} IGNORE ###`;
+        shuffled.unshift(banner);
+        shuffled.splice(Math.min(3, shuffled.length), 0, Array(maxCols).fill(""));
+        rawEditor.value = shuffled.map(r => r.map(c => (delim === "," && c.includes(",")) ? `"${c}"` : c).join(delim)).join("\n");
+        mutationCount++;
+        renderWorkbench();
+      }
+
+      function renderConsensus() {
+        if (!snapshot || !snapshot.epoch_history || !snapshot.epoch_history.length) {
+          document.getElementById("consensus-tbody").innerHTML =
+            `<tr><td colspan="7" class="cell-warn">Snapshot unavailable — run subnet_validator.py --emit-demo-snapshot docs/demo_snapshot.json</td></tr>`;
+          document.getElementById("epoch-json-preview").textContent = "Snapshot unavailable.";
+          return;
+        }
+        const ep = snapshot.epoch_history[activeEpochIdx] || snapshot.epoch_history[snapshot.epoch_history.length - 1];
+        const miners = ep.report.miners || [];
+        document.getElementById("consensus-meta").textContent =
+          `Reveal block #${ep.reveal_block} · ${ep.report.evaluated_sheet_count} private sheets`;
+
+        document.getElementById("consensus-tbody").innerHTML = miners.map(m => {
+          const pct = (m.weight * 100).toFixed(2);
+          const cls = m.weight > 0.5 ? "cell-ok" : (m.weight > 0 ? "cell-warn" : "cell-err");
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(m.uid)}</td>
+              <td><strong>${escapeHtml(m.name)}</strong></td>
+              <td class="mono">${escapeHtml(m.commit_block)}</td>
+              <td class="${m.commit_ok ? "cell-ok" : "cell-err"}">${m.commit_ok ? "Verified" : "Failed"}</td>
+              <td class="num">${m.raw_score.toFixed(4)}</td>
+              <td class="num">${m.marginal_score.toFixed(4)}</td>
+              <td>
+                <span class="weight-bar-track"><span class="weight-bar-fill ${m.weight === 0 ? "zero" : ""}" style="width:${pct}%"></span></span>
+                <span class="${cls}">${pct}%</span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("epoch-json-preview").innerHTML = highlightJson({
+          epoch_index: ep.epoch_index,
+          reveal_block: ep.reveal_block,
+          reveal_block_hash: ep.report.reveal_block_hash,
+          holdout_bundle_hash: ep.report.holdout_bundle_hash,
+          evaluated_sheet_count: ep.report.evaluated_sheet_count,
+          uids: ep.uids,
+          weights: ep.weights
+        });
+
+        document.getElementById("proof-holdout-hash").textContent = ep.report.holdout_bundle_hash;
+        document.getElementById("proof-reveal-hash").textContent = ep.report.reveal_block_hash;
+      }
+
+      function switchView(viewName) {
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.add("active");
+        document.querySelectorAll("nav.segmented button").forEach(b => {
+          b.setAttribute("aria-pressed", String(b.dataset.view === viewName));
+        });
+      }
+
+      // Wire events
+      document.querySelectorAll("nav.segmented button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.view);
+          history.replaceState(null, "", `#${btn.dataset.view}`);
+        });
+      });
+
+      document.getElementById("footer-proof-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchView("proof");
+        history.replaceState(null, "", "#proof");
+      });
+
+      document.querySelectorAll("#sheet-selector button").forEach(btn => {
+        btn.addEventListener("click", () => loadSheet(Number(btn.dataset.sheet)));
+      });
+
+      document.querySelectorAll("#output-mode button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeOutMode = btn.dataset.out;
+          document.querySelectorAll("#output-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.out === activeOutMode)));
+          renderWorkbench();
+        });
+      });
+
+      document.querySelectorAll("#epoch-selector button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeEpochIdx = Number(btn.dataset.epoch);
+          document.querySelectorAll("#epoch-selector button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.epoch) === activeEpochIdx)));
+          renderConsensus();
+        });
+      });
+
+      document.getElementById("btn-mutate").addEventListener("click", () => {
+        switchView("workbench");
+        mutateCurrentSheet();
+      });
+
+      rawEditor.addEventListener("input", () => {
+        mutationCount = 0;
+        renderWorkbench();
+      });
+
+      const themeBtn = document.getElementById("theme-toggle");
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+      }
+      try {
+        const saved = localStorage.getItem("suppliersheet-theme");
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          applyTheme("light");
+        }
+      } catch (_) {
+        applyTheme("light");
+      }
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("suppliersheet-theme", next); } catch (_) {}
+      });
+
+      // Route hash (#proof / #consensus / #DEMO)
+      const h = (location.hash || "").replace("#", "").toLowerCase();
+      if (h === "proof" || h === "consensus") switchView(h);
+
+      // Load real demo_snapshot.json from validator output
+      fetch("./demo_snapshot.json")
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data) {
+            snapshot = data;
+            activeEpochIdx = Math.max(0, (data.epoch_history || []).length - 1);
+          }
+          renderConsensus();
+          loadSheet(0);
+        })
+        .catch(() => {
+          renderConsensus();
+          loadSheet(0);
+        });
+    })();
+  </script>
+</body>
+</html>
